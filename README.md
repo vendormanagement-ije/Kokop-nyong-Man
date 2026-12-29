@@ -1,6 +1,6 @@
 # Kokop-nyong Man
 
-Game tembak-tembakan komedi 2D bergaya komik Indonesia. Pilih satu dari delapan jagoan, lalu hentikan Kokop-nyong Man di kantor, perkotaan, dan warung makan.
+Game tembak-tembakan komedi 2D bergaya komik Indonesia. Pilih satu dari sembilan jagoan, lalu hentikan Kokop-nyong Man di kantor, perkotaan, dan warung makan.
 
 HTML5 Canvas dan JavaScript murni: tanpa instalasi, tanpa proses build. Bisa dimainkan di komputer, HP, dan tablet.
 
@@ -34,7 +34,9 @@ Buka `index.html` di browser.
 
 ## Papan skor
 
-Delapan jagoan diurutkan menurut jumlah Kokop-nyong Man yang dibasmi, lalu skor tertinggi. Data disimpan di browser masing-masing pemain.
+Tab **PEMAIN** berisi semua orang yang sudah main, tab **JAGOAN** berisi sembilan karakter. Urutannya: jumlah basmi, lalu skor tertinggi.
+
+Supaya skor semua pemain tergabung, tempel URL aplikasi web Google Apps Script ke `SERVER_SKOR` di `skor.js`. Selama kosong, skor hanya tersimpan di browser masing-masing pemain.
 
 ## Mengubah isi game
 
@@ -52,6 +54,7 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta ting
 | `audio.js` | Musik dan efek suara |
 | `game.js` | Aturan permainan |
 | `main.js` | Menu, komik, dan kontrol |
+| `skor.js` | Nama pemain dan papan skor online |
 | `manifest.json`, `*.png` | Ikon dan pengaturan saat dipasang di HP |
 
 Di luar Windows, font Anton dan Barlow Semi Condensed dimuat dari Google Fonts. Tanpa internet, game tetap berjalan dengan font bawaan perangkat.

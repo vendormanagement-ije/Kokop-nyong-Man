@@ -297,6 +297,7 @@ function drawHead(c, r, p, L, t, back, sw) {
   mouth(c, p, L, t, X, K, r);
   // hidung
   const nx = X(0), nt = nx + 2 + t * 11; c.beginPath(); c.moveTo(nx + t * 3, -5); c.quadraticCurveTo(nx + 3 + t * 6, 4, nt + 1, 9); c.quadraticCurveTo(nt + 2, 15, nx + 1, 15); if (t < .5) c.quadraticCurveTo(nx - 8 * (1 - t), 16, nx - 8 * (1 - t), 10); c.save(); if (t > .55) { c.fillStyle = skin; c.fill(); } c.restore(); c.lineWidth = 2.6; c.strokeStyle = INK; c.lineCap = 'round'; c.stroke();
+  if (L.kerut && !LOD) { c.beginPath(); for (const th of [-.44, .44]) { const x = X(th), k = K(th); c.moveTo(x - 7 * k, 7); c.quadraticCurveTo(x, 11, x + 7 * k, 7); } for (const m of [-1, 1]) { const x = X(m * .36); c.moveTo(x, 15); c.quadraticCurveTo(x + m * 6, 21, x + m * 4, 29); } c.lineWidth = 1.9; c.strokeStyle = shade(skin, -.4); c.lineCap = 'round'; c.stroke(); }
   // mata / kacamata
   const bl = r.blink > 0 ? .08 : 1;
   if (L.shades) sunglasses(c, t, X, K, p, L, r);
@@ -423,6 +424,7 @@ function drawWeapon(c, type, x, y, a, fire, k = 1) {
     case 'gabus': grip('#5b3a21'); B(-18, -17, 56, 20, 7, '#b5562f'); B(36, -21, 34, 27, 8, '#d8a24a'); if (fire < .3) B(64, -15, 17, 15, 5, '#d9b283'); break;
     case 'jitu': grip('#27313f'); B(-46, -13, 38, 19, 6, '#39495e'); B(-12, -15, 76, 14, 4, '#4f8a5b'); B(62, -12, 40, 7, 3, '#2d3440'); B(-2, -33, 40, 13, 6, '#27313f'); ell(c, 38, -26, 4, 7, '#ff6b5e', 2.4); break;
     case 'bantal': grip('#4a4a4a'); B(-46, -31, 106, 34, 13, '#8b5fbf'); ell(c, 60, -14, 10, 20, '#5c3a86', 3.2); ell(c, 60, -14, 6, 14, '#2a1a40'); if (fire < .3) { rr(c, 50, -28, 26, 28, 9); fs(c, '#fff7e6', 3); } B(-16, -42, 22, 12, 4, '#f2c14e'); break;
+    case 'termos': grip('#3a2a22'); B(-40, -34, 66, 36, 11, '#c8313a'); B(-40, -24, 66, 8, 2, '#f4e6c8', 2); B(-52, -29, 16, 26, 5, '#d9dee4'); B(24, -30, 16, 28, 5, '#d9dee4'); B(38, -23, 26, 13, 5, '#3a2a22'); c.beginPath(); c.moveTo(-26, -34); c.quadraticCurveTo(-8, -58, 12, -34); c.lineWidth = 9; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#d9dee4'; c.stroke(); break;
     case 'gelembung': for (const s of [1, 0]) { c.save(); c.translate(s * 9, s * -15); grip('#e0568a'); B(-12, -14, 44, 17, 8, s ? '#d94f86' : '#ff7fb0'); ell(c, 38, -6, 8, 13, '#ffe066', 3); ell(c, 38, -6, 4, 8, 'rgba(200,240,255,.9)'); c.restore(); } break;
   }
   c.restore();

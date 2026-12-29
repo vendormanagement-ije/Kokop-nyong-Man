@@ -25,7 +25,9 @@ const HEROES = [
   { nama: 'Hasan', julukan: 'Bantal Maut', foto: null, senjata: 'bantal',
     tampil: { skin: '#b67a4e', hair: 'thin', hairCol: '#221c1c', type: 'stripe', short: true, top: '#f1ead8', motif: '#7a4fb0', pants: '#33364a', fat: 20, stache: true, sh: 61 } },
   { nama: 'Rio', julukan: 'Dobel Gelembung', foto: null, senjata: 'gelembung',
-    tampil: { skin: '#e3b48a', hair: 'messy', hairCol: '#5a3420', type: 'bomber', puff: true, top: '#e56b9a', inner: '#f4f1ea', pants: '#2d3144', jeans: true, sh: 53, shoeCol: '#f2f0ea' } }
+    tampil: { skin: '#e3b48a', hair: 'messy', hairCol: '#5a3420', type: 'bomber', puff: true, top: '#e56b9a', inner: '#f4f1ea', pants: '#2d3144', jeans: true, sh: 53, shoeCol: '#f2f0ea' } },
+  { nama: 'Devi', julukan: 'Bapak Komplek', foto: null, senjata: 'termos',
+    tampil: { skin: '#bd8352', hair: 'short', hairCol: '#6a6361', hat: 'cap', hatCol: '#d8202c', hatMark: '#ffffff', type: 'polo', short: true, top: '#e9dfc4', pants: '#4b4a45', fat: 22, sh: 59, stache: true, beard: .14, kerut: true, watch: true, shoe: 'sandal', shoeCol: '#5a3a28' } }
 ];
 
 /* dmg=kerusakan, cd=jeda tembak(dtk), mag=isi peluru, rl=waktu isi ulang, rad=radius kena(px), t=waktu peluru terbang */
@@ -37,16 +39,17 @@ const WEAPONS = {
   gabus:     { nama: 'Pistol Gabus',      info: 'Isi ulang super cepat',         dmg: 1.25, cd: .28, mag: 8, rl: .55, rad: 24, t: .11, col: '#d9b283', bar: [3, 3, 2], sfx: 'gabus' },
   jitu:      { nama: 'Senapan Jitu',      info: 'Kena kepala, kerusakan 2x',     dmg: 2.0, cd: .48, mag: 6,  rl: 1.2, rad: 20, t: .05, col: '#ff6b5e', bar: [4, 2, 1], sfx: 'gabus', head: 2 },
   bantal:    { nama: 'Bazoka Bantal',     info: 'Meledak jadi hujan bulu',       dmg: 2.6, cd: 1.0,  mag: 3,  rl: 1.7, rad: 70, t: .24, col: '#fff7e6', bar: [5, 1, 1], sfx: 'bantal' },
-  gelembung: { nama: 'Dobel Gelembung',   info: 'Peluru paling banyak',          dmg: .68, cd: .13, mag: 30, rl: 1.6, rad: 28, t: .2,  col: '#bfeaff', bar: [2, 5, 5], sfx: 'gelembung' }
+  gelembung: { nama: 'Dobel Gelembung',   info: 'Peluru paling banyak',          dmg: .68, cd: .13, mag: 30, rl: 1.6, rad: 28, t: .2,  col: '#bfeaff', bar: [2, 5, 5], sfx: 'gelembung' },
+  termos:    { nama: 'Termos Kopi',       info: 'Cipratan kopi dingin, bikin melek', dmg: 1.4, cd: .32, mag: 9, rl: 1.2, rad: 40, t: .14, col: '#a0623a', bar: [4, 3, 2], sfx: 'air' }
 };
 
 /* hp = darah, siap = detik ancang-ancang sebelum kokop terjadi */
 const LEVELS = [
-  { nama: 'KANTOR', sub: 'Lembur Berujung Kokop', bg: 'kantor', hp: 42, siap: 2.5, lari: 3.6, lempar: 5.5, warga: 5, tokoh: ['karyawan', 'hijab', 'batik', 'kacamata', 'dasi'], jurus: [], musik: 0 },
-  { nama: 'PERKOTAAN', sub: 'Kokop Turun ke Jalan', bg: 'kota', hp: 58, siap: 1.9, lari: 4.8, lempar: 4.6, warga: 5, tokoh: ['bapak', 'ibu', 'ojek', 'mahasiswi', 'proyek'], jurus: ['zigzag', 'kendaraan'], musik: 1 },
-  { nama: 'WARUNG MAKAN', sub: 'Menu Spesial: Kokop Kuah', bg: 'warung', hp: 74, siap: 1.45, lari: 5.4, lempar: 3.8, warga: 5, tokoh: ['ibuwarung', 'peci', 'bapak', 'mahasiswi', 'proyek'], jurus: ['zigzag', 'bayangan', 'hujan', 'asap'], musik: 2 }
+  { nama: 'KANTOR', sub: 'Lembur Berujung Kokop', bg: 'kantor', hp: 26, siap: 3.3, lari: 3.0, lempar: 8, warga: 5, tokoh: ['karyawan', 'hijab', 'batik', 'kacamata', 'dasi'], jurus: [], musik: 0 },
+  { nama: 'PERKOTAAN', sub: 'Kokop Turun ke Jalan', bg: 'kota', hp: 34, siap: 2.8, lari: 3.7, lempar: 7, warga: 5, tokoh: ['bapak', 'ibu', 'ojek', 'mahasiswi', 'proyek'], jurus: ['zigzag', 'kendaraan'], musik: 1 },
+  { nama: 'WARUNG MAKAN', sub: 'Menu Spesial: Kokop Kuah', bg: 'warung', hp: 42, siap: 2.4, lari: 4.2, lempar: 6, warga: 5, tokoh: ['ibuwarung', 'peci', 'bapak', 'mahasiswi', 'proyek'], jurus: ['zigzag', 'bayangan', 'hujan', 'asap'], musik: 2 }
 ];
-const NYAWA = 5, KOKOP_MAKS = 5;
+const NYAWA = 6, KOKOP_MAKS = 7;
 
 const KOKOP = { skin: '#dda274', hair: 'slick', hairCol: '#1b191d', type: 'bomber', puff: true, top: '#efe8d8', inner: '#26262c', pants: '#2b3f63', jeans: true, shoe: 'sneaker', shoeCol: '#2a2a31', shades: true, minPucker: .34, lip: '#cf6459', sh: 54, watch: true, mole: true, cape: '#d92b3a' };
 /* Rudiee sebelum kena kutukan: Direktur Dessnaram */
