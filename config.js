@@ -48,7 +48,9 @@ const LEVELS = [
 ];
 const NYAWA = 5, KOKOP_MAKS = 5;
 
-const KOKOP = { skin: '#dda274', hair: 'slick', hairCol: '#1b191d', type: 'bomber', puff: true, top: '#efe8d8', inner: '#26262c', pants: '#2b3f63', jeans: true, shoe: 'sneaker', shoeCol: '#2a2a31', shades: true, minPucker: .34, lip: '#cf6459', sh: 54, watch: true, mole: true };
+const KOKOP = { skin: '#dda274', hair: 'slick', hairCol: '#1b191d', type: 'bomber', puff: true, top: '#efe8d8', inner: '#26262c', pants: '#2b3f63', jeans: true, shoe: 'sneaker', shoeCol: '#2a2a31', shades: true, minPucker: .34, lip: '#cf6459', sh: 54, watch: true, mole: true, cape: '#d92b3a' };
+/* Rudiee sebelum kena kutukan: Direktur Dessnaram */
+const RUDIEE = { ...KOKOP, minPucker: 0, cape: null, type: 'shirt', puff: false, jeans: false, top: '#f6f2ea', tie: '#a3222f', pants: '#23263a', shoe: 'pantofel', pocket: false };
 
 const WARGA = {
   karyawan: { skin: '#e3b086', hair: 'pony', hairCol: '#2a1c1a', lash: true, lip: '#d0555a', type: 'blouse', top: '#e7789a', pants: '#2b2d3a', slim: true, sh: 43, h: .95, lanyard: '#2f6fb5', shoe: 'pantofel' },

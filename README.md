@@ -27,6 +27,15 @@ Buka `index.html` di browser.
 | Esc | II | Jeda |
 | M | Menu jeda | Suara nyala / mati |
 
+## Layar penuh di HP
+
+- **Android (Chrome):** otomatis layar penuh begitu layar disentuh. Bisa juga dipasang lewat menu browser > **Tambahkan ke layar utama**.
+- **iPhone:** Safari tidak menyediakan layar penuh untuk halaman web. Ketuk **Bagikan > Tambah ke Layar Utama**, lalu buka game dari ikonnya.
+
+## Papan skor
+
+Delapan jagoan diurutkan menurut jumlah Kokop-nyong Man yang dibasmi, lalu skor tertinggi. Data disimpan di browser masing-masing pemain.
+
 ## Mengubah isi game
 
 Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta tingkat kesulitan tiap level. Gambar hero diunggah sejajar dengan `index.html`, lalu tulis misalnya `foto: 'hendra.png'`.
@@ -43,5 +52,6 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta ting
 | `audio.js` | Musik dan efek suara |
 | `game.js` | Aturan permainan |
 | `main.js` | Menu, komik, dan kontrol |
+| `manifest.json`, `*.png` | Ikon dan pengaturan saat dipasang di HP |
 
 Di luar Windows, font Anton dan Barlow Semi Condensed dimuat dari Google Fonts. Tanpa internet, game tetap berjalan dengan font bawaan perangkat.
