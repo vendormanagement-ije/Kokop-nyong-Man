@@ -11,7 +11,7 @@ Buka `index.html` di browser.
 ## Menayangkan di GitHub Pages
 
 1. Buat repositori baru di GitHub.
-2. Pilih **Add file > Upload files**, lalu seret semua isi folder ini. `index.html` harus berada di halaman depan repositori, bukan di dalam subfolder.
+2. Pilih **Add file > Upload files**, lalu seret semua isi folder ini. `index.html` harus berada di halaman depan repositori, sejajar dengan semua berkas `.js`.
 3. Klik **Commit changes**.
 4. Buka **Settings > Pages**. Pada **Source** pilih **Deploy from a branch**, pilih branch **main** dan folder **/ (root)**, lalu **Save**.
 5. Tunggu beberapa menit. Alamat game muncul di halaman yang sama, biasanya `https://NAMA-AKUN.github.io/NAMA-REPO/`.
@@ -29,19 +29,19 @@ Buka `index.html` di browser.
 
 ## Mengubah isi game
 
-Semua pengaturan ada di `js/config.js`: nama dan tampilan hero, senjata, serta tingkat kesulitan tiap level. Gambar hero ditaruh di folder `foto`.
+Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta tingkat kesulitan tiap level. Gambar hero diunggah sejajar dengan `index.html`, lalu tulis misalnya `foto: 'hendra.png'`.
 
 ## Susunan berkas
 
 | Berkas | Isi |
 |---|---|
 | `index.html` | Halaman utama |
-| `js/config.js` | Pengaturan game |
-| `js/core.js` | Alat gambar dan font |
-| `js/rig.js` | Karakter dan animasi |
-| `js/scenes.js` | Latar tiap level |
-| `js/audio.js` | Musik dan efek suara |
-| `js/game.js` | Aturan permainan |
-| `js/main.js` | Menu, komik, dan kontrol |
+| `config.js` | Pengaturan game |
+| `core.js` | Alat gambar dan font |
+| `rig.js` | Karakter dan animasi |
+| `scenes.js` | Latar tiap level |
+| `audio.js` | Musik dan efek suara |
+| `game.js` | Aturan permainan |
+| `main.js` | Menu, komik, dan kontrol |
 
 Di luar Windows, font Anton dan Barlow Semi Condensed dimuat dari Google Fonts. Tanpa internet, game tetap berjalan dengan font bawaan perangkat.

@@ -3,7 +3,7 @@
    KONFIGURASI GAME: aman diubah tanpa menyentuh kode lain.
 
    MENGGANTI TAMPILAN HERO:
-   - foto   : taruh gambar di folder game/foto lalu tulis 'foto/hendra.png'.
+   - foto   : unggah gambar sejajar index.html lalu tulis 'hendra.png'.
               Gambar itu tampil di layar Pilih Hero.
    - tampil : ciri karakter di dalam game (kulit, rambut, baju, celana).
      hair   : slick | short | messy | curly | side | crew | thin | bald
