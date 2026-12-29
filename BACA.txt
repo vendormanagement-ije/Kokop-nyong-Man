@@ -1,0 +1,3 @@
+Taruh gambar hero di folder ini, misalnya hendra.png,
+lalu tulis foto: 'foto/hendra.png' pada hero tersebut di js/config.js.
+Huruf besar dan kecil pada nama berkas harus sama persis.

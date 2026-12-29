@@ -1,0 +1,47 @@
+# Kokop-nyong Man
+
+Game tembak-tembakan komedi 2D bergaya komik Indonesia. Pilih satu dari delapan jagoan, lalu hentikan Kokop-nyong Man di kantor, perkotaan, dan warung makan.
+
+HTML5 Canvas dan JavaScript murni: tanpa instalasi, tanpa proses build. Bisa dimainkan di komputer, HP, dan tablet.
+
+## Menjalankan
+
+Buka `index.html` di browser.
+
+## Menayangkan di GitHub Pages
+
+1. Buat repositori baru di GitHub.
+2. Pilih **Add file > Upload files**, lalu seret semua isi folder ini. `index.html` harus berada di halaman depan repositori, bukan di dalam subfolder.
+3. Klik **Commit changes**.
+4. Buka **Settings > Pages**. Pada **Source** pilih **Deploy from a branch**, pilih branch **main** dan folder **/ (root)**, lalu **Save**.
+5. Tunggu beberapa menit. Alamat game muncul di halaman yang sama, biasanya `https://NAMA-AKUN.github.io/NAMA-REPO/`.
+
+## Kontrol
+
+| Komputer | HP / tablet | Fungsi |
+|---|---|---|
+| Mouse | Sentuh sasaran | Bidik dan tembak (tahan untuk terus menembak) |
+| A / D atau panah | Tombol panah | Geser |
+| Spasi | GULING | Berguling, kebal sesaat |
+| R atau klik kanan | ISI | Isi ulang |
+| Esc | II | Jeda |
+| M | Menu jeda | Suara nyala / mati |
+
+## Mengubah isi game
+
+Semua pengaturan ada di `js/config.js`: nama dan tampilan hero, senjata, serta tingkat kesulitan tiap level. Gambar hero ditaruh di folder `foto`.
+
+## Susunan berkas
+
+| Berkas | Isi |
+|---|---|
+| `index.html` | Halaman utama |
+| `js/config.js` | Pengaturan game |
+| `js/core.js` | Alat gambar dan font |
+| `js/rig.js` | Karakter dan animasi |
+| `js/scenes.js` | Latar tiap level |
+| `js/audio.js` | Musik dan efek suara |
+| `js/game.js` | Aturan permainan |
+| `js/main.js` | Menu, komik, dan kontrol |
+
+Di luar Windows, font Anton dan Barlow Semi Condensed dimuat dari Google Fonts. Tanpa internet, game tetap berjalan dengan font bawaan perangkat.
