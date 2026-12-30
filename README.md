@@ -1,6 +1,9 @@
 # Kokop-nyong Man
 
-Game tembak-tembakan komedi 2D bergaya komik Indonesia. Pilih satu dari sembilan jagoan, lalu hentikan Kokop-nyong Man di kantor, perkotaan, dan warung makan.
+Dua game komedi 2D bergaya komik Indonesia dengan sembilan jagoan:
+
+- **Tembak-tembakan:** lindungi warga dari Kokop-nyong Man di kantor, perkotaan, dan warung makan.
+- **Balapan:** kejar mobil Kokop-nyong Man di jalan kota, jalan kampung, dan jalan malam. Hindari halangan, jurus Cium Manjah, dan Bibir Monster, lalu tembak mobilnya sampai mogok.
 
 HTML5 Canvas dan JavaScript murni: tanpa instalasi, tanpa proses build. Bisa dimainkan di komputer, HP, dan tablet.
 
@@ -16,7 +19,7 @@ Buka `index.html` di browser.
 4. Buka **Settings > Pages**. Pada **Source** pilih **Deploy from a branch**, pilih branch **main** dan folder **/ (root)**, lalu **Save**.
 5. Tunggu beberapa menit. Alamat game muncul di halaman yang sama, biasanya `https://NAMA-AKUN.github.io/NAMA-REPO/`.
 
-## Kontrol
+## Kontrol tembak-tembakan
 
 | Komputer | HP / tablet | Fungsi |
 |---|---|---|
@@ -27,6 +30,19 @@ Buka `index.html` di browser.
 | Esc | II | Jeda |
 | M | Menu jeda | Suara nyala / mati |
 
+## Kontrol balapan
+
+| Komputer | HP / tablet | Fungsi |
+|---|---|---|
+| A / D atau panah | Tombol panah | Belok (gas otomatis) |
+| Klik mobilnya, atau tahan F | Otomatis saat sejalur | Menembak |
+| Spasi | LOMPAT | Melompati lubang, hewan kecil, dan ranjau bibir |
+| S atau panah bawah | - | Rem |
+
+Di HP, tembakan otomatis bisa dimatikan lewat menu jeda; tombol TEMBAK lalu muncul.
+
+Isi kotak ? langsung keluar begitu ditabrak: rudal sendal, rudal tiga, bom oli, bom sambal, mesin bakso, petir kutukan, serta nyawa, masker, sambal, dan turbo.
+
 ## Layar penuh di HP
 
 - **Android (Chrome):** otomatis layar penuh begitu layar disentuh. Bisa juga dipasang lewat menu browser > **Tambahkan ke layar utama**.
@@ -34,13 +50,13 @@ Buka `index.html` di browser.
 
 ## Papan skor
 
-Tab **PEMAIN** berisi semua orang yang sudah main, tab **JAGOAN** berisi sembilan karakter. Urutannya: jumlah basmi, lalu skor tertinggi.
+Tab **PEMAIN** berisi semua orang yang sudah main, tab **JAGOAN** berisi sembilan karakter. Urutannya: jumlah basmi, lalu skor tertinggi. Kemenangan di kedua game dihitung bersama. Pemain baru otomatis diberi nama jagoannya + nomor, dan bisa menggantinya lewat tombol **GANTI NAMA**.
 
 Supaya skor semua pemain tergabung, tempel URL aplikasi web Google Apps Script ke `SERVER_SKOR` di `skor.js`. Selama kosong, skor hanya tersimpan di browser masing-masing pemain.
 
 ## Mengubah isi game
 
-Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta tingkat kesulitan tiap level. Gambar hero diunggah sejajar dengan `index.html`, lalu tulis misalnya `foto: 'hendra.png'`.
+Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta tingkat kesulitan tembak-tembakan. Kesulitan balapan ada di bagian atas `balap.js`. Gambar hero diunggah sejajar dengan `index.html`, lalu tulis misalnya `foto: 'hendra.png'`.
 
 ## Susunan berkas
 
@@ -55,6 +71,10 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta ting
 | `game.js` | Aturan permainan |
 | `main.js` | Menu, komik, dan kontrol |
 | `skor.js` | Nama pemain dan papan skor online |
+| `balap.js` | Mode balapan |
+| `alat.js` | Rudal, bom, ledakan, bayangan, dan rintangan tambahan |
+| `jurus.js` | Jurus Bibir Monster, cahaya tembakan, dan tombol sentuh |
+| `kendaraan.js` | Gambar kendaraan dan halangan |
 | `manifest.json`, `*.png` | Ikon dan pengaturan saat dipasang di HP |
 
 Di luar Windows, font Anton dan Barlow Semi Condensed dimuat dari Google Fonts. Tanpa internet, game tetap berjalan dengan font bawaan perangkat.

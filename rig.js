@@ -65,7 +65,7 @@ class Rig {
   /* gambar di (x,y)=telapak kaki. o: {back, aim:{x,y}, weapon, held, shadow, ghost} */
   draw(c, x, y, s, o = {}) {
     const p = this.p, L = this.look, sg = this.d < 0 ? -1 : 1, t = clamp(p.turn * Math.min(1, Math.abs(this.d) * 1.05), 0, 1);
-    if (o.shadow !== false) { ell(c, x + 6 * s, y + 2, (58 - p.lift * .25) * s, 13 * s, `rgba(24,16,28,${.34 - p.lift * .002})`); }
+    if (o.shadow !== false) { const q = 1 - Math.min(.6, p.lift * .006); c.save(); c.translate(x, y + 2); c.transform(1, 0, .9, .24, 0, 0); c.globalAlpha *= .17 * q; c.beginPath(); c.moveTo(-34 * s, 0); c.lineTo(34 * s, 0); c.lineTo(48 * s, -190 * s); c.quadraticCurveTo(46 * s, -300 * s, 26 * s, -312 * s); c.arc(0, -340 * s, 38 * s, .6, 2.54, true); c.quadraticCurveTo(-46 * s, -300 * s, -48 * s, -190 * s); c.closePath(); c.fillStyle = '#1a1030'; c.fill(); c.restore(); ell(c, x + 6 * s, y + 2, (58 - p.lift * .25) * s, 13 * s, `rgba(24,16,28,${.34 - p.lift * .002})`); }
     LOD = o.lod ?? (s < (KUAL > 1 ? .95 : .55)); c.save(); c.translate(x, y - p.lift * s); c.scale(s * sg, s); if (L.h) c.scale(L.w || L.h, L.h);
     if (p.spin) { c.translate(0, -26 * Math.min(1, Math.abs(p.spin))); c.rotate(p.spin); c.translate(0, 0); }
     if (o.roll) { c.translate(0, -90); c.rotate(o.roll); c.translate(0, 90); }

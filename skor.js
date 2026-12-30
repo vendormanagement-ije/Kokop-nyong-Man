@@ -26,6 +26,8 @@ const Online = {
 /* ---------- nama pemain ---------- */
 let kotakNama = null;
 const bersihNama = s => s.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').replace(/^[\s=+\-@']+/, '').trim().slice(0, 14);
+/* tanpa isian di awal: pemain baru diberi nama jagoannya + nomor; bisa diganti di papan skor */
+function siapkanNama() { const q = Save.d; if (!q.nama) q.nama = HEROES[hero].nama + ' ' + (1000 + Math.floor(Math.random() * 9000)); q.pid ||= (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); }
 function mintaNama(lanjut, ganti) {
   if (kotakNama) return; if (Save.d.nama && !ganti) { lanjut(); return; }
   const k = kotakNama = document.createElement('form'); k.setAttribute('role', 'dialog'); k.setAttribute('aria-label', 'Nama pemain');
@@ -33,7 +35,7 @@ function mintaNama(lanjut, ganti) {
   k.innerHTML = `<div style="width:min(420px,100%);box-sizing:border-box;padding:18px 20px 20px;background:#fff6dc;border:4px solid ${INK};border-radius:16px;font-family:${FONT.replace(/"/g, "'")};color:${INK};text-align:center"><label for="nama" style="display:block;font-weight:800;font-size:24px">Siapa namamu, jagoan?</label><p style="margin:4px 0 12px;font-weight:700;font-size:16px;color:#7a4a1c">Nama ini tampil di papan skor dan dilihat semua pemain.</p><input id="nama" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go" placeholder="Nama panggilan" style="width:100%;box-sizing:border-box;padding:10px 12px;font:700 22px ${FONT.replace(/"/g, "'")};text-align:center;color:${INK};background:#fff;border:3px solid ${INK};border-radius:10px;user-select:text;-webkit-user-select:text"><button style="margin-top:12px;width:100%;padding:10px;font:800 24px ${FONT.replace(/"/g, "'")};color:#fff;background:#d23a40;border:3px solid ${INK};border-radius:12px;cursor:pointer">SIMPAN</button></div>`;
   for (const n of ['pointerdown', 'pointerup', 'pointermove', 'keydown', 'keyup', 'touchend', 'click', 'contextmenu']) k.addEventListener(n, e => { e.stopPropagation(); if (n === 'keydown' && e.key === 'Escape' && ganti) tutup(); });
   const inp = k.querySelector('input'), tutup = () => { k.remove(); kotakNama = null; }; inp.value = Save.d.nama || '';
-  k.addEventListener('submit', e => { e.preventDefault(); Save.d.nama = bersihNama(inp.value) || Save.d.nama || 'Pemain ' + (1000 + Math.floor(Math.random() * 9000)); Save.d.pid ||= (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12); Save.put(); tutup(); Snd.init(); Online.sinkron(); if (lanjut) lanjut(); });
+  k.addEventListener('submit', e => { e.preventDefault(); Save.d.nama = bersihNama(inp.value) || Save.d.nama || 'Pemain ' + (1000 + Math.floor(Math.random() * 9000)); siapkanNama(); Save.put(); tutup(); Snd.init(); Online.sinkron(); if (lanjut) lanjut(); });
   document.body.append(k); inp.focus();
 }
 
