@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Dasar: matematika, proyeksi, pena komik ===== */
-const W = 1920, H = 1080;            // resolusi virtual
+const TENGAH = 1920, H = 1080; let W = TENGAH, UX = 0, SA = 0; /* W melebar mengikuti layar HP; UX = sisa lebar di kiri-kanan bingkai tengah; SA = ruang aman dari poni kamera */ //            // resolusi virtual
 const HOR = 430, F = 1113, YC = 1.9; // kamera: garis horizon, fokal, tinggi mata (meter)
 const TAU = Math.PI * 2;
 const INK = '#1c1512';

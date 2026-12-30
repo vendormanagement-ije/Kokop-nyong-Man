@@ -27,9 +27,8 @@ Buka `index.html` di browser.
 | Shift (tahan) | Dorong jempol kiri sampai penuh | Lari, memakai stamina |
 | Mouse | Geser jempol kanan | Melihat dan membidik |
 | Klik (tahan) | TEMBAK (tahan, boleh sambil digeser) | Menembak; tidak pernah menembak sendiri |
-| Spasi | HINDAR | Loncat menghindar, kebal sesaat |
+| Spasi | - | Loncat menghindar, kebal sesaat |
 | R atau klik kanan | ISI | Isi ulang |
-| - | BALIK | Langsung berputar ke belakang |
 | Esc | II | Jeda, kepekaan bidikan, suara bicara; di HP juga ukuran tombol, bantu bidik, panah jalan, dan grafik |
 
 Menang: habiskan darah Kokop-nyong Man. Kalah: nyawa habis, atau 9 kali terjadi kokop; adegan jagoan dikokop diputar dulu sebelum papan hasil. Monster Nazrul suka berdiri menghalangi tembakan: tembak sampai pusing, atau tunggu dia pergi minta gorengan (dan ditolak). Barang yang bersinar menambah stamina: kopi (lari kencang), gorengan (tambah nyawa), keripik, donat, teh botol (tembak kencang), dan masker (menahan satu serangan). Tabung APAR dan galon bisa ditembak sampai meledak.
@@ -40,7 +39,7 @@ Menang: habiskan darah Kokop-nyong Man. Kalah: nyawa habis, atau 9 kali terjadi 
 
 **Di HP:** ikuti panah kuning di lantai untuk menemukan Kokop-nyong Man. Bila permainan terasa berat, kualitas gambar turun sendiri; bisa juga memilih GRAFIK: HEMAT di menu jeda.
 
-**Jurus Monyong Basah:** dia berkumur lalu menyemprot. Kena semprot membuat basah dan licin (jalan pelan). Lari menyamping, berlindung, HINDAR, atau tembak mukanya saat berkumur sampai tersedak.
+**Jurus Monyong Basah:** dia berkumur lalu menyemprot. Kena semprot membuat basah dan licin (jalan pelan). Lari menyamping, berlindung, melompat (Spasi di komputer), atau tembak mukanya saat berkumur sampai tersedak.
 
 ## Suara bicara
 
@@ -69,7 +68,7 @@ Di komputer, isi kotak ? langsung keluar begitu ditabrak. Di HP, alatnya disimpa
 
 ## Layar penuh di HP
 
-- **Android (Chrome):** otomatis layar penuh begitu layar disentuh. Bisa juga dipasang lewat menu browser > **Tambahkan ke layar utama**.
+- **Android (Chrome):** otomatis layar penuh saat menu pertama kali disentuh. Chrome selalu menampilkan pemberitahuan singkat setiap kali masuk layar penuh; ini tidak bisa dimatikan dari dalam game. Supaya tidak muncul, pasang game lewat tombol **PASANG GAME** di menu (bila tersedia) atau menu browser > **Tambahkan ke layar utama**, lalu buka dari ikonnya.
 - **iPhone:** Safari tidak menyediakan layar penuh untuk halaman web. Ketuk **Bagikan > Tambah ke Layar Utama**, lalu buka game dari ikonnya.
 
 ## Papan skor

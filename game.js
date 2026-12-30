@@ -12,7 +12,7 @@ const Fx = {
   wet(x, y, n = 10, col = '#a9ddf5') { for (let i = 0; i < n; i++) { const a = rand(TAU), v = rand(100, 430); this.add({ x, y, vx: C(a) * v, vy: S(a) * v - 120, g: 900, l: rand(.35, .65), s: rand(4, 10), k: 'drop', col }); } },
   love(x, y, n = 8) { for (let i = 0; i < n; i++) { const a = rand(TAU), v = n > 2 ? rand(90, 380) : 30; this.add({ x, y, vx: C(a) * v, vy: S(a) * v * .8 - 110, g: -40, l: rand(.6, 1.15), s: rand(13, 28), k: 'love', col: pick(LOVE), r: rand(-.4, .4), vr: rand(-.8, .8), dr: 2 }); } },
   feather(x, y) { for (let i = 0; i < 20; i++) { const a = rand(TAU), v = rand(80, 360); this.add({ x, y, vx: C(a) * v, vy: S(a) * v, g: 90, l: rand(.8, 1.6), s: rand(9, 17), k: 'feather', dr: 3 }); } },
-  confetti() { for (let i = 0; i < 90; i++) this.add({ x: rand(W), y: rand(-500, -10), vx: rand(-60, 60), vy: rand(180, 420), l: 4, s: rand(9, 18), k: 'conf', col: pick(['#e5484d', '#f5b83d', '#3fa7d6', '#59b36a', '#d65aa0']), vr: rand(-9, 9) }); },
+  confetti() { for (let i = 0; i < 90; i++) this.add({ x: rand(-UX, W + UX), y: rand(-500, -10), vx: rand(-60, 60), vy: rand(180, 420), l: 4, s: rand(9, 18), k: 'conf', col: pick(['#e5484d', '#f5b83d', '#3fa7d6', '#59b36a', '#d65aa0']), vr: rand(-9, 9) }); },
   ring(x, y, s, col = '#fff') { this.add({ x, y, l: .28, s, k: 'ring', col, vr: 0 }); },
   word(s, x, y, size, col, o = {}) { this.t.push({ s, x: clamp(x, 190, W - 190), y: clamp(y, 110, H - 60), size, col, l: o.l || .85, m: o.l || .85, r: o.r ?? rand(-.16, .16), vy: o.vy ?? -46 }); if (this.t.length > 14) this.t.shift(); },
   update(dt) {

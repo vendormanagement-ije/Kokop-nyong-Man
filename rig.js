@@ -77,7 +77,7 @@ class Rig {
   paint(c, x, y, s, o = {}, utama = false) { if (o.merah > 0) { this.drawHemat(c, x, y, s, o, 1); return; } const n = o.roll || Math.abs(this.p.spin) > .3 ? 0 : utama ? [0, 1, 2, 2][KUAL] : [0, 2, 3, 4][KUAL]; n ? this.drawHemat(c, x, y, s, o, n) : this.draw(c, x, y, s, o); }
   /* versi hemat: pose digambar ulang tiap beberapa frame, posisi tetap diperbarui tiap frame */
   drawHemat(c, x, y, s, o, tiap) {
-    const k = c.canvas.width / W, w = Math.ceil(560 * s * k), h = Math.ceil(660 * s * k), id = this.id ??= ++Rig.n;
+    const k = c.canvas.width / (W + UX * 2), w = Math.ceil(560 * s * k), h = Math.ceil(660 * s * k), id = this.id ??= ++Rig.n;
     if (!this.cv || Math.abs(this.cs / s - 1) > .06 || this.ck !== k || (FRAME + id) % tiap === 0) {
       if (!this.cv) this.cv = mkCanvas(w, h); if (this.cv.width < w || this.cv.height < h) { this.cv.width = w; this.cv.height = h; }
       const q = this.cv.getContext('2d', { willReadFrequently: SPRITE_CPU }); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, this.cv.width, this.cv.height); q.setTransform(k, 0, 0, k, 0, 0); this.draw(q, 280 * s, 610 * s, s, o); if (o.merah > 0) { q.save(); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(255,24,36,${o.merah})`; q.fillRect(0, 0, 560 * s, 660 * s); q.restore(); } this.cs = s; this.ck = k;

@@ -1,6 +1,6 @@
 'use strict';
 /* ===== Latar: digambar sekali dalam perspektif 3D, lalu digeser per kedalaman (parallax) ===== */
-const MG = 160; // margin kiri-kanan untuk geseran kamera
+const MG = 384; // margin kiri-kanan untuk geseran kamera
 const P3 = (x, y, z) => [PX(x, z), PY(y, z)];
 const lwz = z => clamp(13 / z, .9, 3.2);
 const qX = (c, x, z0, z1, y0, y1, f, lw) => poly(c, [P3(x, y0, z0), P3(x, y1, z0), P3(x, y1, z1), P3(x, y0, z1)], f, lw ?? lwz((z0 + z1) / 2));
@@ -262,10 +262,11 @@ function ambientWarung(c, t, cam) {
 }
 
 const _scn = {};
-function getScene(n) { return _scn[n] || (_scn[n] = { kantor: sceneKantor, kota: sceneKota, warung: sceneWarung }[n]()); }
+function getScene(n) { if (_scn[n]) return _scn[n]; const w = W; W = TENGAH; try { return buatScene(n); } finally { W = w; } } // latar selalu dibuat pada lebar baku
+function buatScene(n) { return (_scn[n] = { kantor: sceneKantor, kota: sceneKota, warung: sceneWarung }[n]()); }
 /* gambar latar dengan geseran per baris: lantai & plafon bergerak sesuai kedalaman */
 function drawBg(c, sc, cam) {
   const far = F / sc.Z, step = 9;
-  if (Math.abs(cam) < .002) { c.drawImage(sc.bg, MG, 0, W, H, 0, 0, W, H); return; }
-  for (let y = 0; y < H; y += step) { const m = y + step / 2, k = m > HOR ? (m - HOR) / YC : (HOR - m) / (sc.Hc - YC), s = clamp(cam * Math.max(far, k), -MG, MG); c.drawImage(sc.bg, MG + s, y, W, step, 0, y, W, step + .6); }
+  if (Math.abs(cam) < .002) { const e = Math.min(MG, (W - TENGAH) / 2); c.drawImage(sc.bg, MG - e, 0, W, H, 0, 0, W, H); return; }
+  for (let y = 0; y < H; y += step) { const m = y + step / 2, k = m > HOR ? (m - HOR) / YC : (HOR - m) / (sc.Hc - YC), s = clamp(cam * Math.max(far, k), -MG, MG); c.drawImage(sc.bg, MG + s, y, TENGAH, step, 0, y, W, step + .6); }
 }
