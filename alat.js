@@ -4,12 +4,12 @@
    peluang = seberapa sering keluar dari kotak ?, dmg = kerusakan ke mobil musuh
    ============================================================ */
 const ALAT = {
-  rudal: { nama: 'RUDAL SENDAL', peluang: 5, dmg: 13, col: '#ff7a2f' },
-  tiga: { nama: 'RUDAL TIGA', peluang: 3, dmg: 7, col: '#ff4d3d' },
-  oli: { nama: 'BOM OLI', peluang: 5, dmg: 5, col: '#8a6ad0' },
-  bom: { nama: 'BOM SAMBAL', peluang: 4, dmg: 13, col: '#e5342a' },
-  bakso: { nama: 'MESIN BAKSO', peluang: 3, dmg: .75, col: '#c98a55' },
-  petir: { nama: 'PETIR KUTUKAN', peluang: 2, dmg: 11, col: '#ffe14d' }
+  rudal: { nama: 'RUDAL SENDAL', tombol: 'RUDAL', peluang: 5, dmg: 13, col: '#ff7a2f' },
+  tiga: { nama: 'RUDAL TIGA', tombol: 'RUDAL 3', peluang: 3, dmg: 7, col: '#ff4d3d' },
+  oli: { nama: 'BOM OLI', tombol: 'BOM OLI', peluang: 5, dmg: 5, col: '#8a6ad0' },
+  bom: { nama: 'BOM SAMBAL', tombol: 'SAMBAL', peluang: 4, dmg: 13, col: '#e5342a' },
+  bakso: { nama: 'MESIN BAKSO', tombol: 'BAKSO', peluang: 3, dmg: .75, col: '#c98a55' },
+  petir: { nama: 'PETIR KUTUKAN', tombol: 'PETIR', peluang: 2, dmg: 11, col: '#ffe14d' }
 };
 
 /* ---------- cahaya & ledakan ---------- */
@@ -58,17 +58,17 @@ function ikonAlat(c, n, k = 1) {
   c.restore();
 }
 
-/* ---------- alat dari kotak ? langsung keluar sendiri ---------- */
+/* ---------- alat dari kotak ?: di komputer langsung keluar, di HP disimpan dan ditembakkan lewat tombol besar ---------- */
 const _und = Object.entries(ALAT).flatMap(([n, a]) => Array(a.peluang).fill(n));
 function beriPeti(p) {
   const r = R, langsung = Math.random() < (r.hp < 3 ? .5 : .24); Snd.play('ambil'); Fx.star(p[0], p[1], 14, '#fff0a0'); for (let i = 0; i < 9; i++) Fx.add({ x: p[0], y: p[1], vx: rand(-420, 420), vy: rand(-560, -120), g: 1300, l: .7, s: rand(9, 17), k: 'puing', col: pick(['#ffe27a', '#f0922e']), vr: rand(-12, 12) });
-  if (!langsung) { let n; do { n = pick(_und); } while (n === r.alatN && Math.random() < .7); r.alatN = n; Fx.word(ALAT[n].nama + '!', W / 2, 330, 74, ALAT[n].col, { l: 1.1, r: -.03 }); Snd.play('kunci'); pakaiAlat(n); return; }
+  if (!langsung) { let n; do { n = pick(_und); } while (n === r.alatN && Math.random() < .7); r.alatN = n; Fx.word(ALAT[n].nama + '!', W / 2, 330, 74, ALAT[n].col, { l: 1.1, r: -.03 }); Snd.play('kunci'); if (Pt.touch && r.alat.length < 3) { r.alat.push(n); getar(40); } else pakaiAlat(n); return; }
   const n = pick(r.hp < NYAWA_B ? ['hati', 'hati', 'masker', 'sambal', 'turbo'] : ['masker', 'sambal', 'turbo']), m = { hati: ['+1 NYAWA', '#ff6b81'], masker: ['MASKER ANTI-KOKOP!', '#6cc4ea'], sambal: ['SAMBAL! PEDAS 2X', '#ff5436'], turbo: ['TURBO!', '#ffb52e'] }[n]; Fx.word(m[0], W / 2, 330, 74, m[1], { l: 1.2, r: -.03 }); if (n === 'hati') r.hp++; if (n === 'masker') r.tameng = 1; if (n === 'sambal') r.pedas = 8; if (n === 'turbo') { r.turbo = 1.9; Snd.play('turbo'); }
 }
 function pakaiAlat(n) {
   const r = R; r.fire = r.nyala = 1; const z = r.pos + 1.2, kirim = o => r.P.push({ t: 0, x: r.x, x0: r.x, z, y: 1.3, n, ...o });
   if (n === 'rudal') { kirim({ k: 'rudal', s: 1.25 }); Snd.play('rudal'); } else if (n === 'tiga') { for (let i = 0; i < 3; i++) kirim({ k: 'rudal', s: .85, geser: (i - 1) * 2.6, tunda: i * .16 }); Snd.play('rudal'); }
-  else if (n === 'oli' || n === 'bom') { kirim({ k: 'lempar', d: .75 }); Snd.play('lempar'); } else if (n === 'bakso') { r.bakso = 4.5; r.bkT = 0; }
+  else if (n === 'oli' || n === 'bom') { kirim({ k: 'lempar', d: .75 }); Snd.play('lempar'); } else if (n === 'bakso') { r.bakso = Math.max(0, r.bakso) + 4.5; r.bkT = 0; }
   else { r.kilat = 1; const p = pj(r.k.x, r.k.gap, 1.6); r.petir = .55; Snd.play('petir'); kenaMusuh(ALAT.petir.dmg, p, 'JEGERRR!'); r.k.oli = Math.max(r.k.oli || 0, 1.7); Fx.ledak(p[0], p[1], .8); }
 }
 /* musuh terkena alat berat atau ledakan */
@@ -79,6 +79,7 @@ function kenaMusuh(d, p, kata) {
 function ledakDrum(e) { const r = R, rel = e.z - r.pos, p = pj(e.x, rel, .7); e.kena = e.mati = 1; Fx.ledak(p[0], p[1], clamp(p[2] / 75, .35, 1.3)); Snd.play('ledak'); r.shake = Math.max(r.shake, 14); tambahSkor(100, p[0], p[1] - 60); if (Math.abs(rel - r.k.gap) < 11) kenaMusuh(9, pj(r.k.x, r.k.gap, 1.4), 'KENA LEDAKAN!'); for (const q of r.E) if (q !== e && !q.kena && !q.J.bonus && !q.J.datar && !q.J.hidup && Math.abs(q.z - e.z) < 7 && Math.abs(q.x - e.x) < 3.4) { if (q.k === 'drum') ledakDrum(q); else { q.kena = 1; q.vy = 7; q.vx = (q.x < e.x ? -1 : 1) * 7; q.putar = 1; } } }
 function updAlat(dt) {
   const r = R, k = r.k; r.kilat = Math.max(0, (r.kilat || 0) - dt * 3); r.petir = Math.max(0, (r.petir || 0) - dt);
+  if (r.alat.length && r.phase === 'main' && (In.alat || !Pt.touch)) { r.alatT = r.t; pakaiAlat(r.alat.shift()); } In.alat = false;
   if (r.bakso > 0 && r.phase === 'main') { r.bakso -= dt; r.bkT -= dt; if (r.bkT <= 0) { r.bkT = .12; const m = pj(r.x, .4, 1.6 + r.y); r.shots.push({ t: 0, d: .2, x0: m[0] + rand(-24, 24), y0: m[1], x1: 0, y1: 0, r: 0, tg: { k: 1 }, bola: 1, dmg: ALAT.bakso.dmg }); arahkan(r.shots[r.shots.length - 1]); Snd.play('bakso'); r.fire = r.nyala = 1; r.shake = Math.max(r.shake, 4); } }
   for (const q of r.P) {
     q.t += dt; const kz = r.pos + k.gap; if (q.tunda > 0) { q.tunda -= dt; q.z = r.pos + 1.2; q.x = q.x0 = r.x; if (q.tunda <= 0) Snd.play('rudal'); continue; }
@@ -93,7 +94,7 @@ function gbrAlat(c) {
   const r = R; for (const q of r.P) { if (q.tunda > 0) continue; const p = pj(q.x, q.z - r.pos, q.y), g = pj(q.x, q.z - r.pos, 0), s = p[2] / 62 * (q.s || 1.1); ell(c, g[0], g[1], 38 * s, 8 * s, 'rgba(20,12,30,.35)'); c.save(); c.translate(p[0], p[1]); if (q.k === 'rudal') { const e = pj(lerp(q.x, r.k.x, .5), q.z - r.pos + 3, q.y + .3); c.rotate(Math.atan2(e[1] - p[1], e[0] - p[0])); cahaya(c, -40 * s, 0, 90 * s, '#ff9a3f', .9); gbrRudal(c, s * 1.15); } else { c.rotate(q.t * 11); ikonAlat(c, q.n, s * 1.1); } c.restore(); }
   if (r.petir > 0) { const p = pj(r.k.x, r.k.gap, 1.6); kilat(c, p[0], p[1], r.t); cahaya(c, p[0], p[1], 330, '#c9a0ff', r.petir * 2); } if (r.kilat > 0) { c.fillStyle = `rgba(255,248,224,${r.kilat * .6})`; c.fillRect(0, 0, W, H); }
 }
-function hudAlat(c) { const r = R; if (!(r.bakso > 0)) return; ell(c, 186, 190, 42, 42, '#fff6dc', 5); c.beginPath(); c.arc(186, 190, 42, -1.57, -1.57 + TAU * r.bakso / 4.5); c.lineWidth = 8; c.strokeStyle = '#e07a2f'; c.stroke(); c.save(); c.translate(186, 190); ikonAlat(c, 'bakso', .62); c.restore(); }
+function hudAlat(c) { const r = R; if (!(r.bakso > 0)) return; const y = Pt.touch ? 330 : 190; ell(c, 186, y, 42, 42, '#fff6dc', 5); c.beginPath(); c.arc(186, y, 42, -1.57, -1.57 + TAU * Math.min(1, r.bakso / 4.5)); c.lineWidth = 8; c.strokeStyle = '#e07a2f'; c.stroke(); c.save(); c.translate(186, y); ikonAlat(c, 'bakso', .62); c.restore(); }
 
 /* ---------- rintangan tambahan ---------- */
 function busBlk(c, col) { bygn(c, 146); ban(c, -98, 40, 48); ban(c, 98, 40, 48); rr(c, -134, -312, 268, 284, 22); fs(c, col, 4.6); c.save(); c.clip(); c.fillStyle = shade(col, -.2); c.fillRect(60, -320, 90, 300); c.fillStyle = '#ffd23f'; c.fillRect(-140, -150, 280, 12); c.restore(); rr(c, -108, -292, 216, 116, 14); fs(c, '#5d8296', 4); poly(c, [[-80, -290], [-46, -290], [-82, -178], [-104, -178]], 'rgba(255,255,255,.35)', 0); text(c, 'KOTA - KOKOPAN', 0, -122, 25, { col: '#fff', w: 800, out: 5 }); text(c, 'BUS EKONOMI', 0, -92, 21, { col: '#ffe9b0', w: 800, out: 5 }); lampu(c, -110, -84, 26, 34, '#e5382f'); lampu(c, 110, -84, 26, 34, '#e5382f'); rr(c, -136, -46, 272, 17, 6); fs(c, '#4a4d56', 3.6); plat(c, 'B 7 KKP', -70, 60); }

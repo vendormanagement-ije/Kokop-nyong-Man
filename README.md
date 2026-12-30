@@ -35,13 +35,13 @@ Buka `index.html` di browser.
 | Komputer | HP / tablet | Fungsi |
 |---|---|---|
 | A / D atau panah | Tombol panah | Belok (gas otomatis) |
-| Klik mobilnya, atau tahan F | Otomatis saat sejalur | Menembak |
+| Klik mobilnya, atau tahan F | TEMBAK (tahan) | Menembak |
 | Spasi | LOMPAT | Melompati lubang, hewan kecil, dan ranjau bibir |
 | S atau panah bawah | - | Rem |
 
-Di HP, tembakan otomatis bisa dimatikan lewat menu jeda; tombol TEMBAK lalu muncul.
+Di HP, tembakan otomatis mati sejak awal dan bisa dinyalakan lewat menu jeda.
 
-Isi kotak ? langsung keluar begitu ditabrak: rudal sendal, rudal tiga, bom oli, bom sambal, mesin bakso, petir kutukan, serta nyawa, masker, sambal, dan turbo.
+Di komputer, isi kotak ? langsung keluar begitu ditabrak. Di HP, alatnya disimpan (paling banyak tiga) dan ditembakkan lewat tombol besar yang muncul di kanan. Isinya: rudal sendal, rudal tiga, bom oli, bom sambal, mesin bakso, petir kutukan, serta nyawa, masker, sambal, dan turbo.
 
 ## Layar penuh di HP
 
