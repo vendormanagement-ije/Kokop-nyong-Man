@@ -50,7 +50,7 @@ Di komputer, isi kotak ? langsung keluar begitu ditabrak. Di HP, alatnya disimpa
 
 ## Papan skor
 
-Tab **PEMAIN** berisi semua orang yang sudah main, tab **JAGOAN** berisi sembilan karakter. Urutannya: jumlah basmi, lalu skor tertinggi. Kemenangan di kedua game dihitung bersama. Pemain baru otomatis diberi nama jagoannya + nomor, dan bisa menggantinya lewat tombol **GANTI NAMA**.
+Papan skor berisi peringkat sembilan jagoan, gabungan dari semua orang yang memainkannya. Urutannya: jumlah basmi, lalu skor tertinggi. Kemenangan di kedua game dihitung bersama. Tidak ada nama pemain.
 
 Supaya skor semua pemain tergabung, tempel URL aplikasi web Google Apps Script ke `SERVER_SKOR` di `skor.js`. Selama kosong, skor hanya tersimpan di browser masing-masing pemain.
 
@@ -70,7 +70,7 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta ting
 | `audio.js` | Musik dan efek suara |
 | `game.js` | Aturan permainan |
 | `main.js` | Menu, komik, dan kontrol |
-| `skor.js` | Nama pemain dan papan skor online |
+| `skor.js` | Papan skor jagoan online |
 | `balap.js` | Mode balapan |
 | `alat.js` | Rudal, bom, ledakan, bayangan, dan rintangan tambahan |
 | `jurus.js` | Jurus Bibir Monster, cahaya tembakan, dan tombol sentuh |

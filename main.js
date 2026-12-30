@@ -7,8 +7,8 @@ const Pt = { touch: media('(pointer: coarse)') || (navigator.maxTouchPoints > 0 
 if (Pt.touch) KUAL = 2; // HP mulai dari mode ringan
 const heroImg = HEROES.map(h => { if (!h.foto) return null; const i = new Image(); i.src = h.foto; return i; }); 
 const imgReady = i => { const m = heroImg[i]; if (m && (!m.complete || !m.naturalWidth)) return null; return m; };
-const Save = { d: { buka: 0, skor: 0, bintang: [0, 0, 0], hero: 0, bisu: false, papan: {}, nama: '', pid: '', main: 0 }, load() { try { Object.assign(this.d, JSON.parse(localStorage.getItem('kokopnyong') || '{}')); } catch (e) { } }, put() { try { localStorage.setItem('kokopnyong', JSON.stringify(this.d)); } catch (e) { } } };
-Save.load(); if (!Save.d.papan || typeof Save.d.papan !== 'object') Save.d.papan = {}; if (Save.d.nama) setTimeout(() => Online.sinkron(), 1500); Snd.muted = Save.d.bisu;
+const Save = { d: { buka: 0, skor: 0, bintang: [0, 0, 0], hero: 0, bisu: false, papan: {}, pid: '', main: 0 }, load() { try { Object.assign(this.d, JSON.parse(localStorage.getItem('kokopnyong') || '{}')); } catch (e) { } }, put() { try { localStorage.setItem('kokopnyong', JSON.stringify(this.d)); } catch (e) { } } };
+Save.load(); if (!Save.d.papan || typeof Save.d.papan !== 'object') Save.d.papan = {}; if (Save.d.pid) setTimeout(() => Online.sinkron(), 1500); Snd.muted = Save.d.bisu;
 
 /* mode permainan: 'tembak' atau 'balap' */
 let mode = 'tembak', finSkor = 0; const mainkah = () => scr === 'main' || scr === 'balap', fase = () => scr === 'balap' ? R && R.phase : G && G.phase, lepas = () => { In.left = In.right = In.fire = In.auto = In.rem = In.alat = false; Pt.map.clear(); };
@@ -180,7 +180,7 @@ function drawPick(c, dt) {
   const bk = mode === 'balap' ? Save.d.bukaB || 0 : Save.d.buka; if (bk > 0) { text(c, 'MULAI DARI', 96, 935, 28, { al: 'left', w: 800 }); for (let i = 0; i <= Math.min(2, bk); i++) button(c, 270 + i * 190, 900, 172, 66, 'LEVEL ' + (i + 1), () => lvSel = i, { size: 32, col: lvSel === i ? '#e5484d' : '#a08f78' }); }
   button(c, 90, H - 92, 200, 62, 'KEMBALI', () => go('menu'), { size: 30, col: '#6a5a72' }); button(c, 1240, 966, 600, 90, mode === 'balap' ? 'KEJAR SEKARANG!' : 'BASMI SEKARANG!', startLevelBtn, { size: 50, main: true });
 }
-function startLevelBtn() { Save.d.hero = hero; siapkanNama(); Save.put(); _kg.length = 0; const b = mode === 'balap', lv = Math.min(lvSel, (b ? Save.d.bukaB : Save.d.buka) || 0), mulai = () => b ? startBalap(lv, 0) : startLevel(lv, 0); if (lv || Save.d.langsung) mulai(); else go('komik', () => startKomik(b ? CERITA_BALAP : CERITA, mulai)); }
+function startLevelBtn() { Save.d.hero = hero; siapkanId(); Save.put(); _kg.length = 0; const b = mode === 'balap', lv = Math.min(lvSel, (b ? Save.d.bukaB : Save.d.buka) || 0), mulai = () => b ? startBalap(lv, 0) : startLevel(lv, 0); if (lv || Save.d.langsung) mulai(); else go('komik', () => startKomik(b ? CERITA_BALAP : CERITA, mulai)); }
 /* tiap kali kalah, percobaan berikutnya di level itu dibuat lebih mudah (sampai 4 tingkat) */
 const gagal = [0, 0, 0];
 function ringankan(i) { const n = Math.min(4, gagal[i]), q = G.cfg; if (!n) return; G.cfg = { ...q, siap: q.siap * (1 + .12 * n), lari: q.lari * (1 - .07 * n), lempar: q.lempar * (1 + .15 * n) }; G.v.hp = G.v.max = Math.round(q.hp * (1 - .13 * n)); }
