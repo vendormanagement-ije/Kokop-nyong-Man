@@ -37,7 +37,7 @@ const Snd = {
     if (!this.ms) { const o = a.createOscillator(), p = a.createOscillator(), f = a.createBiquadFilter(), g = a.createGain(), m = a.createGain(); o.type = 'sawtooth'; p.type = 'square'; m.gain.value = .45; f.type = 'lowpass'; g.gain.value = 0; o.connect(f); p.connect(m); m.connect(f); f.connect(g); g.connect(this.fx); o.start(); p.start(); this.ms = { o, p, f, g }; }
     const q = this.ms, hz = 46 + laju * 78; q.o.frequency.setTargetAtTime(hz, t, .06); q.p.frequency.setTargetAtTime(hz * .502, t, .06); q.f.frequency.setTargetAtTime(240 + laju * 520, t, .08); q.g.gain.setTargetAtTime(hidup ? .13 : 0, t, .08);
   },
-  play(n) {
+  play(n, kv = 1) {
     if (!this.ac || this.ac.state !== 'running') return; const T = (...a) => this.tone(...a), N = (...a) => this.noise(...a), V = (...a) => this.vokal(...a), CUP = (dl, h = 1, v = 1) => { N(.09, { f0: 900 * h, f1: 3600 * h, v: .4 * v, q: 5, at: .06, dl }); N(.06, { f0: 1900 * h, f1: 600, v: .75 * v, dl: dl + .09 }); T(1250 * h, 320 * h, .07, { v: .4 * v, dl: dl + .09 }); }, r = 1 + (Math.random() - .5) * .12;
     switch (n) {
       case 'air': N(.13, { f0: 2600 * r, f1: 900, v: .32, q: 1.2 }); T(700 * r, 260, .1, { v: .12 }); break;
@@ -73,6 +73,19 @@ const Snd = {
       case 'kepak': for (let i = 0; i < 6; i++) N(.06, { f0: 700, f1: 1500, v: .6, q: 1, dl: i * .09 }); V(620, 820, .3, [[600, 800], [1300, 1700]], { v: .7, dl: .3, vib: 9 }); break;
       case 'bayangan': T(180, 520, .55, { ty: 'triangle', v: .22, at: .4 }); T(190, 555, .55, { ty: 'triangle', v: .22, at: .4 }); V(210, 130, .5, [[350, 300], [800, 650]], { v: .5, dl: .35, vib: 6 }); break;
       case 'kokop': V(170, 330, .42, [[250, 380], [700, 800]], { v: .7 }); N(.42, { f0: 400, f1: 3200, v: .4, q: 5, at: .34 }); N(.1, { f0: 1700, f1: 450, v: .9, dl: .42 }); T(1100, 200, .11, { v: .5, dl: .42 }); V(420, 240, .4, [[500, 880], [950, 1250]], { v: .65, dl: .46 }); break;
+      /* --- mode tembak-tembakan --- */
+      case 'langkah': N(.05, { f0: 260 * r, v: .2, q: .8 }); T(110 * r, 60, .06, { v: .13 }); break;
+      case 'larikaki': N(.06, { f0: 340 * r, v: .3, q: .8 }); T(130 * r, 58, .07, { v: .2 }); break;
+      case 'dentum': T(120 * r, 38, .2, { v: .6 }); N(.12, { f0: 900, f1: 150, v: .45, q: .5 }); break;
+      case 'tok': N(.05, { f0: 1700 * r, v: .3, q: 2 }); T(420 * r, 160, .06, { v: .2 }); break;
+      case 'cipratair': N(.16, { f0: 2600 * r, f1: 900, v: .26, q: .8 }); T(900 * r, 420, .06, { v: .08 }); break;
+      case 'kumur': for (let i = 0; i < 11; i++) { V(150 + (i % 3) * 26, 170 + (i % 2) * 30, .13, [[380, 620], [900, 1200]], { v: .5, dl: i * .13 }); N(.09, { f0: 700 + (i % 4) * 160, f1: 1500, v: .3, q: 4, dl: i * .13 + .03 }); } break;
+      case 'semprot': N(2.2, { f0: 2600, f1: 900, v: .55, q: .7, at: .06 }); N(2, { f0: 700, f1: 420, v: .4, q: .8, at: .08 }); T(210, 120, .5, { ty: 'sawtooth', v: .22 }); for (let i = 0; i < 12; i++) T(700 + (i * 173) % 600, 260, .08, { v: .08, dl: .15 + i * .16 }); break;
+      case 'byur': N(1.2, { f0: 3200, f1: 380, v: .7, q: .5 }); N(.7, { f0: 900, f1: 300, v: .5, q: .6, dl: .1 }); for (let i = 0; i < 7; i++) T(900 + i * 130, 300, .09, { v: .12, dl: .3 + i * .08 }); break;
+      case 'desis': N(1.7, { f0: 5200, f1: 2600, v: .4, q: .6, at: .03 }); break;
+      case 'cekikik': for (let i = 0; i < 6; i++) V(330 - i * 14, 290 - i * 14, .09, [[330, 340], [2100, 2200]], { v: .62 * kv, dl: i * .115 }); break;
+      case 'sedot': N(1.35, { f0: 260, f1: 2600, v: .55, q: 4, at: .7 }); V(120, 210, 1.1, [[260, 420], [650, 900]], { v: .6, vib: 17 }); for (let i = 0; i < 6; i++) T(240 + i * 40, 90, .12, { v: .3, dl: .3 + i * .15 }); break;
+      case 'plop': T(180, 1250, .09, { v: .7 }); N(.09, { f0: 1500, f1: 500, v: .85, dl: .07 }); N(.55, { f0: 3000, f1: 900, v: .3, q: .7, dl: .12 }); for (let i = 0; i < 4; i++) T(1100 - i * 120, 480, .07, { v: .16, dl: .2 + i * .11 }); break;
       case 'rem': N(.55, { f0: 2600, f1: 1500, v: .4, q: 9 }); T(1250, 820, .5, { ty: 'triangle', v: .14 }); break;
       case 'turbo': N(.7, { f0: 500, f1: 4200, v: .4, q: .8, at: .12 }); T(180, 720, .55, { ty: 'sawtooth', v: .16, lp: 1600 }); break;
       case 'tabrak': N(.35, { f0: 1400, f1: 180, v: .8, q: .5 }); T(170, 45, .3, { v: .7 }); T(920, 500, .16, { ty: 'square', v: .1, dl: .05 }); break;

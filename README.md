@@ -1,11 +1,11 @@
 # Kokop-nyong Man
 
-Dua game komedi 2D bergaya komik Indonesia dengan sembilan jagoan:
+Dua game komedi bergaya komik Indonesia dengan sembilan jagoan:
 
-- **Tembak-tembakan:** lindungi warga dari Kokop-nyong Man di kantor, perkotaan, dan warung makan.
-- **Balapan:** kejar mobil Kokop-nyong Man di jalan kota, jalan kampung, dan jalan malam. Hindari halangan, jurus Cium Manjah, dan Bibir Monster, lalu tembak mobilnya sampai mogok.
+- **Tembak-tembakan:** sudut pandang orang pertama. Jelajahi Kantor Dessnaram (62 x 40 meter, 13 ruang), ambil kopi dan gorengan untuk stamina, lalu buru Kokop-nyong Man sebelum terlalu banyak orang dikokop.
+- **Balapan:** kejar mobil Kokop-nyong Man di jalan kota, jalan kampung, dan jalan malam. Hindari halangan, jurus Cium Manjah, dan Monster Bibir, lalu tembak mobilnya sampai mogok.
 
-HTML5 Canvas dan JavaScript murni: tanpa instalasi, tanpa proses build. Bisa dimainkan di komputer, HP, dan tablet.
+HTML5 Canvas, WebGL, dan JavaScript murni: tanpa instalasi, tanpa proses build. Bisa dimainkan di komputer, HP, dan tablet.
 
 ## Menjalankan
 
@@ -23,12 +23,36 @@ Buka `index.html` di browser.
 
 | Komputer | HP / tablet | Fungsi |
 |---|---|---|
-| Mouse | Sentuh sasaran | Bidik dan tembak (tahan untuk terus menembak) |
-| A / D atau panah | Tombol panah | Geser |
-| Spasi | GULING | Berguling, kebal sesaat |
+| W A S D | Jempol kiri | Jalan |
+| Shift (tahan) | Dorong jempol kiri sampai penuh | Lari, memakai stamina |
+| Mouse | Geser jempol kanan | Melihat dan membidik |
+| Klik (tahan) | TEMBAK (tahan, boleh sambil digeser) | Menembak; tidak pernah menembak sendiri |
+| Spasi | HINDAR | Loncat menghindar, kebal sesaat |
 | R atau klik kanan | ISI | Isi ulang |
-| Esc | II | Jeda |
-| M | Menu jeda | Suara nyala / mati |
+| - | BALIK | Langsung berputar ke belakang |
+| Esc | II | Jeda, kepekaan bidikan, suara bicara; di HP juga ukuran tombol, bantu bidik, panah jalan, dan grafik |
+
+Menang: habiskan darah Kokop-nyong Man. Kalah: nyawa habis, atau 9 kali terjadi kokop; adegan jagoan dikokop diputar dulu sebelum papan hasil. Monster Nazrul suka berdiri menghalangi tembakan: tembak sampai pusing, atau tunggu dia pergi minta gorengan (dan ditolak). Barang yang bersinar menambah stamina: kopi (lari kencang), gorengan (tambah nyawa), keripik, donat, teh botol (tembak kencang), dan masker (menahan satu serangan). Tabung APAR dan galon bisa ditembak sampai meledak.
+
+**Makin lama makin sulit:** level naik tiap 32 detik (1 sampai 10). Kokop-nyong Man makin cepat, jurusnya makin sering, dan cemilan makin langka. Setiap menang, ronde berikutnya mulai lebih berat; kalah dua kali beruntun menurunkannya lagi.
+
+**Salah sasaran:** orang kantor yang tertembak terjatuh, lalu bangun dan mengomel. Skor berkurang 100. Omelannya bisa diubah di `OMELAN` (`fps.js`); kalimat baru hanya tampil sebagai tulisan sampai direkam.
+
+**Di HP:** ikuti panah kuning di lantai untuk menemukan Kokop-nyong Man. Bila permainan terasa berat, kualitas gambar turun sendiri; bisa juga memilih GRAFIK: HEMAT di menu jeda.
+
+**Jurus Monyong Basah:** dia berkumur lalu menyemprot. Kena semprot membuat basah dan licin (jalan pelan). Lari menyamping, berlindung, HINDAR, atau tembak mukanya saat berkumur sampai tersedak.
+
+## Suara bicara
+
+Narasi, nama jurus, dan celetukan memakai rekaman berbahasa Indonesia di `suara.js`, jadi terdengar sama di semua perangkat. Rekaman dibuat dengan [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) dari Supertone Inc. (kode berlisensi MIT, model berlisensi OpenRAIL-M). Suaranya buatan komputer, bukan tiruan suara para jagoan.
+
+Rekaman dicari dari teks kalimatnya. Bila kalimat atau nama jagoan diubah, kalimat itu hanya tampil sebagai tulisan.
+
+## Jagoan dan kantor
+
+Setiap jagoan punya adegan perkenalan sendiri di layar pilih (`aksi.js`). Delapan jagoan yang tidak dipilih bekerja di kantor bersama karyawati acak. Potret kartun mereka dipasang di dinding sebagai Karyawan Terbaik dan Karyawan Terburuk; tulisannya bisa diubah di `PIAGAM`, bagian atas `rekan.js`. Ucapan perkenalan bisa diganti di `sapa` (`aksi.js`). 
+
+**Foto asli.** Dinding kantor sesekali menampilkan foto wajah asli para jagoan dari `foto.js`. Setelah diunggah ke GitHub Pages, foto itu bisa dilihat siapa saja, jadi minta izin orangnya dulu. Untuk mematikannya, hapus `foto.js` dan barisnya di `index.html`; semua bingkai otomatis memakai gambar kartun.
 
 ## Kontrol balapan
 
@@ -56,7 +80,7 @@ Supaya skor semua pemain tergabung, tempel URL aplikasi web Google Apps Script k
 
 ## Mengubah isi game
 
-Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta tingkat kesulitan tembak-tembakan. Kesulitan balapan ada di bagian atas `balap.js`. Gambar hero diunggah sejajar dengan `index.html`, lalu tulis misalnya `foto: 'hendra.png'`.
+Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta warga. Kesulitan tembak-tembakan ada di bagian atas `fps.js` (`ATUR`; `naik` = detik per level). Kesulitan balapan ada di bagian atas `balap.js`. Gambar hero diunggah sejajar dengan `index.html`, lalu tulis misalnya `foto: 'hendra.png'`.
 
 ## Susunan berkas
 
@@ -66,14 +90,28 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta ting
 | `config.js` | Pengaturan game |
 | `core.js` | Alat gambar dan font |
 | `rig.js` | Karakter dan animasi |
-| `scenes.js` | Latar tiap level |
+| `scenes.js` | Latar menu dan komik balapan |
 | `audio.js` | Musik dan efek suara |
-| `game.js` | Aturan permainan |
-| `main.js` | Menu, komik, dan kontrol |
+| `ucap.js` | Pemutar suara bicara |
+| `suara.js` | Rekaman suara bahasa Indonesia |
+| `wajah.js` | Wajah, rambut, dan topi sembilan jagoan |
+| `aksi.js` | Adegan perkenalan tiap jagoan |
+| `punggung.js` | Gambar jagoan tampak belakang untuk poster menu |
+| `latar.js`, `kartu.js` | Poster bergerak pada pilihan game |
+| `rekan.js` | Rekan kantor dan potret dinding |
+| `sayap.js` | Ruang server, galeri, karaoke, lobi, gudang, taman, dan foto galeri |
+| `foto.js` | Foto asli para jagoan (boleh dihapus) |
+| `mesin3d.js` | Mesin gambar 3D, tokoh, dan ledakan |
+| `kantor.js` | Denah dan isi kantor |
+| `senjata.js` | Sembilan senjata 3D |
+| `fps.js` | Aturan tembak-tembakan |
+| `film.js` | Cerita beranimasi |
+| `game.js` | Efek dan alat gambar bersama |
+| `main.js` | Menu, hasil, dan kontrol |
 | `skor.js` | Papan skor jagoan online |
 | `balap.js` | Mode balapan |
 | `alat.js` | Rudal, bom, ledakan, bayangan, dan rintangan tambahan |
-| `jurus.js` | Jurus Bibir Monster, cahaya tembakan, dan tombol sentuh |
+| `jurus.js` | Jurus Monster Bibir, cahaya tembakan, dan tombol sentuh |
 | `kendaraan.js` | Gambar kendaraan dan halangan |
 | `manifest.json`, `*.png` | Ikon dan pengaturan saat dipasang di HP |
 
