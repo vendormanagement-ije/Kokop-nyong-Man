@@ -74,13 +74,13 @@ class Rig {
     c.restore(); LOD = false;
   }
   /* pilih cara gambar menurut tingkat kualitas; utama = tokoh yang sedang jadi pusat perhatian */
-  paint(c, x, y, s, o = {}, utama = false) { if (o.merah > 0) { this.drawHemat(c, x, y, s, o, 1); return; } const n = o.roll || Math.abs(this.p.spin) > .3 ? 0 : utama ? [0, 1, 2, 2][KUAL] : [0, 2, 3, 4][KUAL]; n ? this.drawHemat(c, x, y, s, o, n) : this.draw(c, x, y, s, o); }
+  paint(c, x, y, s, o = {}, utama = false) { if (o.merah > 0) { this.drawHemat(c, x, y, s, o, 1); return; } const n = o.roll || Math.abs(this.p.spin) > .3 ? 0 : utama ? [0, 1, 2, 2][KUAL] : [0, 2, 3, 4][KUAL]; this.isi = utama; n || utama && KUAL < 3 && !(o.roll || Math.abs(this.p.spin) > .3) ? this.drawHemat(c, x, y, s, o, n || 1) : this.draw(c, x, y, s, o); }
   /* versi hemat: pose digambar ulang tiap beberapa frame, posisi tetap diperbarui tiap frame */
   drawHemat(c, x, y, s, o, tiap) {
     const k = c.canvas.width / (W + UX * 2), w = Math.ceil(560 * s * k), h = Math.ceil(660 * s * k), id = this.id ??= ++Rig.n;
     if (!this.cv || Math.abs(this.cs / s - 1) > .06 || this.ck !== k || (FRAME + id) % tiap === 0) {
       if (!this.cv) this.cv = mkCanvas(w, h); if (this.cv.width < w || this.cv.height < h) { this.cv.width = w; this.cv.height = h; }
-      const q = this.cv.getContext('2d', { willReadFrequently: SPRITE_CPU }); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, this.cv.width, this.cv.height); q.setTransform(k, 0, 0, k, 0, 0); this.draw(q, 280 * s, 610 * s, s, o); if (o.merah > 0) { q.save(); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(255,24,36,${o.merah})`; q.fillRect(0, 0, 560 * s, 660 * s); q.restore(); } this.cs = s; this.ck = k;
+      const q = this.cv.getContext('2d', { willReadFrequently: SPRITE_CPU }); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, this.cv.width, this.cv.height); q.setTransform(k, 0, 0, k, 0, 0); KEPALA.length = 0; this.draw(q, 280 * s, 610 * s, s, o); if (o.merah > 0) { q.save(); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(255,24,36,${o.merah})`; q.fillRect(0, 0, 560 * s, 660 * s); q.restore(); } if (this.isi && KUAL < 3 && w <= this.cv.width) { const v = Timbul2D.olah(this.cv, this.cv.width, this.cv.height, k * s); if (v) { q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, this.cv.width, this.cv.height); q.drawImage(v, 0, v.height - this.cv.height, this.cv.width, this.cv.height, 0, 0, this.cv.width, this.cv.height); } } this.cs = s; this.ck = k;
     }
     const z = s / this.cs; c.drawImage(this.cv, x - 280 * s, y - 610 * s, this.cv.width / k * z, this.cv.height / k * z);
   }
@@ -292,7 +292,12 @@ function drawTorso(c, L, t, tor, sw, back, r) {
 }
 
 /* ---------- kepala ---------- */
+/* letak kepala terakhir pada kanvas, supaya efek timbul menyinari wajah sebagai satu bentuk mulus */
+const KEPALA = [];
+function catatKepala(c) { if (KEPALA.length > 3) KEPALA.length = 0; const m = c.getTransform(), k = Math.hypot(m.a, m.b); KEPALA.push([m.e - m.c * 6, m.f - m.d * 6, 58 * k, 72 * k]); }
+const kepalaUv = (w, h) => KEPALA.slice(0, 2).map(q => [q[0] / w, q[1] / h, q[2] / w, q[3] / h]);
 function drawHead(c, r, p, L, t, back, sw) {
+  catatKepala(c);
   if (L.muka) { Muka.kepala(c, r, p, L, t, back, sw); return; } // jagoan: lihat wajah.js
   const skin = L.skin, ph = t * .92, R = 37, X = th => R * S(th + ph), K = th => Math.max(.12, C(th + ph));
   const jaw = L.jaw || 0, chin = t * 9, hj = L.hair === 'hijab';

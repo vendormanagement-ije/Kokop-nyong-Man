@@ -2,7 +2,7 @@
 
 Dua game komedi bergaya komik Indonesia dengan sembilan jagoan:
 
-- **Tembak-tembakan:** sudut pandang orang pertama. Jelajahi Kantor Dessnaram (62 x 40 meter, 13 ruang), ambil kopi dan gorengan untuk stamina, lalu buru Kokop-nyong Man sebelum terlalu banyak orang dikokop.
+- **Tembak-tembakan:** sudut pandang orang pertama. Jelajahi Kantor Dessnaram (62 x 40 meter, 13 ruang), ambil kopi dan gorengan untuk stamina, bebaskan tiga jagoan yang digantung terbalik, lalu kalahkan Kokop-nyong Man sebelum terlalu banyak orang dikokop.
 - **Balapan:** kejar mobil Kokop-nyong Man di kota Jakarta 3D yang penuh gedung: siang di Jalan Protokol, senja di Kota Lama, dan malam hujan berlampu neon. Hindari lalu lintas dan jurus kokopnya, lalu tembak mobilnya sampai mogok.
 
 HTML5 Canvas, WebGL, dan JavaScript murni: tanpa instalasi, tanpa proses build. Bisa dimainkan di komputer, HP, dan tablet.
@@ -29,14 +29,20 @@ Buka `index.html` di browser.
 | Klik (tahan) | TEMBAK (tahan, boleh sambil digeser) | Menembak; tidak pernah menembak sendiri |
 | Spasi | - | Loncat menghindar, kebal sesaat |
 | R atau klik kanan | ISI | Isi ulang |
-| 1 / 2 / 3, atau Q | Ketuk ikonnya, lalu TEMBAK | Senjata rahasia: rudal, kertas SPK, kopi basi |
+| Tekan 1 / 2 / 3 (atau Q), lalu klik kiri | Ketuk ikonnya, lalu TEMBAK | Senjata rahasia: rudal, Surat Peringatan (SP), kopi basi |
 | Esc | II | Jeda, sinematik nyala/mati, kepekaan bidikan, suara bicara; di HP juga ukuran tombol, bantu bidik, panah jalan, dan grafik |
 
-Menang: habiskan darah Kokop-nyong Man. Kalah: nyawa habis, atau 9 kali terjadi kokop; adegan jagoan dikokop diputar dulu sebelum papan hasil. Monster Nazrul suka berdiri menghalangi tembakan: tembak sampai pusing, atau tunggu dia pergi minta gorengan (dan ditolak). Barang yang bersinar menambah stamina: kopi (lari kencang), gorengan (tambah nyawa), keripik, donat, teh botol (tembak kencang), dan masker (menahan satu serangan). Tabung APAR dan galon bisa ditembak sampai meledak.
+Menang: bebaskan tiga jagoan, habiskan darah Kokop-nyong Man, lalu kalahkan wujud monsternya. Kalah: nyawa habis, atau 11 kali terjadi kokop; adegan jagoan dikokop diputar dulu sebelum papan hasil. Nazrul Gaming suka berdiri menghalangi tembakan: tembak sampai pusing, atau tunggu dia pergi minta gorengan (dan ditolak). Barang yang bersinar menambah stamina: kopi (lari kencang), gorengan (tambah nyawa), keripik, donat, teh botol (tembak kencang), dan masker (menahan satu serangan). Tabung APAR dan galon bisa ditembak sampai meledak.
 
-**Senjata rahasia.** Tergeletak bersinar di meja kantor dan tampak sebagai bintang di peta kecil: **rudal kantor** (1 tembakan, ledakan besar), **kertas SPK** (3 lembar tumpuk, menempel di badannya sampai dia pusing), dan **kopi panas basi** (2 gelas, membuatnya mual dan lemas). Setelah diambil, muncul lagi di tempat lain. Kekuatannya ada di `SENJATA_R`, bagian atas `laga.js`.
+**Senjata rahasia.** Tergeletak di bawah tiang cahaya, dengan penanda ikon dan jarak di layar yang tembus dinding, dan tampak di peta kecil; satu selalu ditaruh dekat titik mulai: **rudal kantor** (1 tembakan, ledakan besar), **Surat Peringatan (SP)** (3 tumpuk, menempel di badannya sampai dia pusing), dan **kopi panas basi** (2 gelas, membuatnya mual dan lemas). Di komputer, begitu diambil muncul petunjuk tombol di kanan bawah: tekan angkanya untuk memegang, lalu klik kiri untuk menembak. Setelah diambil, muncul lagi di tempat lain. Kekuatannya ada di `SENJATA_R`, bagian atas `laga.js`.
 
-**Adegan sinematik.** Muncul saat Kokop-nyong Man ditembaki terus, saat kokopnya digagalkan, saat jagoan kena jurus, dan saat senjata rahasia mengenai sasaran. Lamanya 2 sampai 4 detik, jagoan kebal selama adegan, dan bisa dilewati dengan ketukan. Matikan lewat SINEMATIK di menu jeda tembak-tembakan; berlaku juga untuk adegan tambahan di balapan.
+**Misi pembebasan.** Tiga jagoan acak yang sedang tidak dipakai digantung terbalik di sudut kantor dengan tali bibir Rudiee. Ikuti panah merah muda, lalu dekati sebentar atau tembak talinya. Selama masih ada yang tergantung, darah Kokop-nyong Man tidak bisa habis. Tiap jagoan yang bebas memberi satu nyawa.
+
+**Monster Rudiee.** Sesudah ketiganya bebas dan darahnya habis, Kokop-nyong Man berubah jadi monster besar dengan darah baru. Jurus andalannya **Jurus Semburan Asap Jigong Kokop**: asap hijau menyebar ke mana-mana. Berdiri terlalu lama di dalam asap mengurangi nyawa, jadi segera keluar. Monsternya kuat (tabrakannya mengurangi dua nyawa) tetapi jalannya lambat. Pengaturannya ada di `misi.js`.
+
+**Zombie Kokop-nyong Man.** Warga kantor yang kena asap jigong berubah hijau, berbibir monyong, dan mengejar jagoan untuk mengokop kepalanya. Tembak sampai mereka sadar: tiap warga yang sadar memberi satu nyawa dan 300 skor. Minimal empat zombie harus dihentikan dulu, baru monsternya bisa tumbang; hitungannya ada di panel di bawah peta kecil (`ZOM_MIN` di `misi.js`).
+
+**Adegan sinematik.** Muncul saat jagoan dibebaskan, saat Rudiee berubah jadi monster, saat Kokop-nyong Man ditembaki terus, saat kokopnya digagalkan, saat jagoan kena jurus, dan saat senjata rahasia mengenai sasaran. Lamanya 2 sampai 9 detik, jagoan kebal selama adegan, dan bisa dilewati dengan ketukan. Nyalakan atau matikan lewat SINEMATIK di menu jeda, di tembak-tembakan maupun balapan; satu sakelar berlaku untuk keduanya. Kalau adegan tidak muncul, periksa sakelar ini.
 
 **Makin lama makin sulit:** level naik tiap 32 detik (1 sampai 10). Kokop-nyong Man makin cepat, jurusnya makin sering, dan cemilan makin langka. Setiap menang, ronde berikutnya mulai lebih berat; kalah dua kali beruntun menurunkannya lagi.
 
@@ -47,6 +53,8 @@ Menang: habiskan darah Kokop-nyong Man. Kalah: nyawa habis, atau 9 kali terjadi 
 **Jurus Monyong Basah:** dia berkumur lalu menyemprot. Kena semprot membuat basah dan licin (jalan pelan). Lari menyamping, berlindung, melompat (Spasi di komputer), atau tembak mukanya saat berkumur sampai tersedak.
 
 ## Suara bicara
+
+Tampilan awal memutar musik dramatis dan teriakan "Kokop-nyong Man". Browser baru mengizinkan suara sesudah layar disentuh, jadi game bisa menampilkan "Klik untuk mulai" lebih dulu.
 
 Narasi, nama jurus, dan celetukan memakai rekaman berbahasa Indonesia di `suara.js`, jadi terdengar sama di semua perangkat. Rekaman dibuat dengan [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) dari Supertone Inc. (kode berlisensi MIT, model berlisensi OpenRAIL-M). Suaranya buatan komputer, bukan tiruan suara para jagoan.
 
@@ -67,13 +75,13 @@ Setiap jagoan punya adegan perkenalan sendiri di layar pilih (`aksi.js`). Delapa
 | Spasi | LOMPAT | Melompati lubang, hewan kecil, dan ranjau bibir |
 | S atau panah bawah | - | Rem |
 
-**Jurus di balapan.** Warna jalan memberi tahu bahayanya: Monyong Basah (biru, pindah jalur), Kecupan Mungil (terus bergerak), Lidah Racun (hijau di seluruh jalan, lompat), Bibir Tajam (cari jalur hijau, mulai level 2), Cium Manjah dan Bibir Monster (merah muda, menjauh). Monster Nazrul sesekali menghadang: tembak sampai minggir untuk mendapat satu nyawa. Kadang dia datang naik mobil bakwan dan menjadi sasaran kedua: tembak sampai mobilnya rusak untuk mendapat satu nyawa dan skor tambahan, dan awas lemparan bakwannya.
+**Jurus di balapan.** Warna jalan memberi tahu bahayanya: Monyong Basah (biru, pindah jalur), Kecupan Mungil (terus bergerak), Lidah Racun (hijau di seluruh jalan, lompat), Bibir Tajam (cari jalur hijau, mulai level 2), Cium Manjah dan Bibir Monster (merah muda, menjauh). Nazrul Gaming sesekali menghadang: tembak sampai minggir untuk mendapat satu nyawa. Kadang dia datang naik mobil bakwan dan menjadi sasaran kedua: tembak sampai mobilnya rusak untuk mendapat satu nyawa dan skor tambahan, dan awas lemparan bakwannya.
 
 **Papan iklan caleg.** Nama partai, janji, dan jargonnya fiktif; semuanya bisa diubah di `CALEG`, bagian atas `iklan.js`. Semua papan memakai foto dari `foto.js`; bila berkas itu dihapus, gambarnya kembali kartun. Omelan warga ada di `OMEL_B` (`kejadian.js`).
 
 Di HP, tembakan otomatis mati sejak awal dan bisa dinyalakan lewat menu jeda.
 
-Di komputer, isi kotak ? langsung keluar begitu ditabrak. Di HP, alatnya disimpan (paling banyak tiga) dan ditembakkan lewat tombol besar yang muncul di kanan. Isinya: rudal sendal, rudal tiga, bom oli, bom sambal, mesin bakso, petir kutukan, rudal raksasa (jarang, dengan adegan gerak lambat), serta nyawa, masker, sambal, dan turbo.
+Senjata dari kotak ? disimpan dulu, paling banyak tiga. Di komputer, petunjuknya muncul di kanan bawah: tekan **E** untuk memakainya. Kalau simpanan sudah penuh, senjata paling lama diganti yang baru. Di HP, senjatanya ditembakkan lewat tombol besar yang muncul di kanan. Isinya: rudal sendal, rudal tiga, bom oli, bom sambal, mesin bakso, petir kutukan, rudal raksasa (jarang, dengan adegan gerak lambat), serta nyawa, masker, sambal, dan turbo.
 
 ## Layar penuh di HP
 
@@ -101,6 +109,7 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta warg
 | `scenes.js` | Latar menu dan komik cadangan |
 | `audio.js` | Musik dan efek suara |
 | `ucap.js` | Pemutar suara bicara |
+| `judul.js` | Teriakan "Kokop-nyong Man" di tampilan awal |
 | `suara.js` | Rekaman suara bahasa Indonesia |
 | `wajah.js` | Wajah, rambut, dan topi sembilan jagoan |
 | `aksi.js` | Adegan perkenalan tiap jagoan |
@@ -109,12 +118,13 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta warg
 | `rekan.js` | Rekan kantor dan potret dinding |
 | `sayap.js` | Ruang server, galeri, karaoke, lobi, gudang, taman, dan foto galeri |
 | `foto.js` | Foto asli para jagoan (boleh dihapus) |
-| `mesin3d.js` | Mesin gambar 3D, tokoh, dan ledakan |
+| `mesin3d.js` | Mesin gambar 3D, tokoh timbul bercahaya dan berbayang, dan ledakan |
 | `kantor.js` | Denah dan isi kantor |
 | `senjata.js` | Sembilan senjata 3D |
 | `fps.js` | Aturan tembak-tembakan |
 | `film.js` | Cerita beranimasi |
 | `laga.js` | Adegan sinematik saat bermain dan senjata rahasia |
+| `misi.js` | Misi pembebasan jagoan, Monster Rudiee, asap jigong, dan zombie |
 | `game.js` | Efek dan alat gambar bersama |
 | `main.js` | Menu, hasil, dan kontrol |
 | `skor.js` | Papan skor jagoan online |
@@ -123,7 +133,7 @@ Semua pengaturan ada di `config.js`: nama dan tampilan hero, senjata, serta warg
 | `mobil3d.js` | Gokart, mobil Kokop-nyong Man, dan kendaraan 3D |
 | `iklan.js` | Papan iklan caleg jagoan |
 | `lalin.js` | Lalu lintas, ledakan, dan penggambar balapan |
-| `kejadian.js` | Jurus balapan, Monster Nazrul, gerak lambat, dan omelan warga |
+| `kejadian.js` | Jurus balapan, Nazrul Gaming, gerak lambat, dan omelan warga |
 | `cerita.js` | Film pembuka dan penutup balapan |
 | `sinema.js` | Film saat jagoan kalah balapan |
 | `adegan.js` | Latar kantor hidup di menu dan layar TAMAT kedua game |

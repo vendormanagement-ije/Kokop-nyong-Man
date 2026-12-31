@@ -2,7 +2,7 @@
 /* ============================================================
    MESIN 3D KECIL (WebGL murni, tanpa pustaka)
    - dunia  : jaring segitiga diam bertekstur, garis tinta di tiap tepi supaya senada dengan komiknya
-   - tokoh  : karakter komik digambar ke kanvas, lalu berdiri sebagai papan yang selalu menghadap pemain
+   - tokoh  : karakter komik digambar ke kanvas, lalu berdiri sebagai benda timbul bersinar dan berbayang (lihat TIMBUL)
    - partikel: asap, api, percikan, cipratan, bibir terbang
    Sumbu: x ke kanan denah, z ke bawah denah, y ke atas. Yaw 0 menghadap -z.
    ============================================================ */
@@ -17,6 +17,7 @@ const M4 = {
 const warnaRGB = h => { if (h.length === 4) h = '#' + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
 /* ---------- pembuat jaring: kotak, tabung, bola, papan ---------- */
+const VK_KERTAS = `attribute vec3 p;attribute vec2 u;attribute vec4 w;attribute float f;uniform mat4 vp;varying vec2 U;varying vec4 Wn;varying float Fg;void main(){U=u;Wn=w;Fg=f;gl_Position=vp*vec4(p,1.);}`;
 class Jaring {
   constructor() { this.m = {}; this.T = null; }
   isi(mat) { return this.m[mat] ||= []; }
@@ -119,7 +120,7 @@ const D3 = {
     if (!gl) return this.ok = false; this.gl = gl; cv.addEventListener('webglcontextlost', e => { e.preventDefault(); this.hidup = false; }); cv.addEventListener('webglcontextrestored', () => { this.pasang(); });
     this.pasang(); return this.ok = true;
   },
-  prog(v, f) { const gl = this.gl, p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.linkProgram(p); const o = { p, u: {}, a: {} }; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const q = gl.getActiveUniform(p, i).name.replace('[0]', ''); o.u[q] = gl.getUniformLocation(p, q); } const m = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES) || 0; for (let i = 0; i < m; i++) { const q = gl.getActiveAttrib(p, i).name; o.a[q] = gl.getAttribLocation(p, q); } return o; },
+  prog(v, f, tetap) { const gl = this.gl, p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } if (tetap) tetap.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const o = { p, u: {}, a: {} }; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < n; i++) { const q = gl.getActiveUniform(p, i).name.replace('[0]', ''); o.u[q] = gl.getUniformLocation(p, q); } const m = gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES) || 0; for (let i = 0; i < m; i++) { const q = gl.getActiveAttrib(p, i).name; o.a[q] = gl.getAttribLocation(p, q); } return o; },
   pasang() {
     const gl = this.gl, der = gl.getExtension('OES_standard_derivatives'), an = this.an = gl.getExtension('EXT_texture_filter_anisotropic');
     this.pD = this.prog(`attribute vec3 p;attribute vec2 u;attribute vec4 e;attribute vec3 w;uniform mat4 vp;varying vec3 P;varying vec2 U;varying vec4 E;varying vec3 Wn;void main(){P=p;U=u;E=e;Wn=w;gl_Position=vp*vec4(p,1.);}`,
@@ -128,8 +129,8 @@ void main(){vec4 t=texture2D(tx,U);if(t.a<.4)discard;vec3 c=t.rgb*Wn;float d=len
 ${der ? 'vec2 f=fwidth(E.xy)+1e-5,q=min(E.xy,E.zw-E.xy)/f;float s=min(E.z/f.x,E.w/f.y),k=(1.-smoothstep(.55,1.75,min(q.x,q.y)))*smoothstep(5.,18.,s)*clamp(1.2-d/26.,.12,.86);c=mix(c,vec3(.1,.075,.07),k);' : ''}
 if(lam.y<.5){c*=tin;for(int i=0;i<3;i++){vec3 r=P-kp[i].xyz;c+=(c+.05)*kc[i]*kp[i].w/(1.+dot(r,r)*.55);}c=mix(c,kab*tin,(1.-exp(-d*.026))*.62);}else c*=mix(tin,vec3(1.),lam.z);
 float mx=max(c.r,max(c.g,c.b));if(mx>.9)c*=(.9+(1.-exp((.9-mx)*1.4))*.16)/mx;gl_FragColor=vec4(c,1.);}`);
-    this.pK = this.prog(`attribute vec3 p;attribute vec2 u;attribute vec4 w;attribute float f;uniform mat4 vp;varying vec2 U;varying vec4 Wn;varying float Fg;void main(){U=u;Wn=w;Fg=f;gl_Position=vp*vec4(p,1.);}`,
-      `precision mediump float;uniform sampler2D tx;uniform vec3 kab;uniform float bts;varying vec2 U;varying vec4 Wn;varying float Fg;void main(){vec4 t=texture2D(tx,U);if(t.a<bts)discard;vec4 c=t*Wn;c.rgb=mix(c.rgb,kab*c.a,Fg);gl_FragColor=c;}`);
+    this.pT = {}; this.pK = this.prog(VK_KERTAS,
+      `precision mediump float;uniform sampler2D tx;uniform vec3 kab;uniform float bts;varying vec2 U;varying vec4 Wn;varying float Fg;void main(){vec4 t=texture2D(tx,U);if(t.a<bts)discard;vec4 c=t*Wn;c.rgb=mix(c.rgb,kab*c.a,Fg);gl_FragColor=c;}`, ['p', 'u', 'w', 'f']);
     this.tek = {}; this.jar = {}; this.bufK = gl.createBuffer(); this.arr = new Float32Array(10 * 6 * 1100); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     this.tek.atlas = this.tekstur(atlasPartikel(), { mip: true }); this.hidup = true; for (const f of this.ulang) f();
   },
@@ -159,10 +160,32 @@ float mx=max(c.r,max(c.g,c.b));if(mx>.9)c*=(.9+(1.-exp((.9-mx)*1.4))*.16)/mx;gl_
     V(-1, -1, u0, v1); V(1, -1, u1, v1); V(1, 1, u1, v0); V(-1, -1, u0, v1); V(1, 1, u1, v0); V(-1, 1, u0, v0); this.n += 6;
   },
   uvSel(n) { const q = SEL[n]; return q.uv ||= [(q[0] + 1) / 2048, (q[1] + 1) / 1024, (q[0] + q[2] - 1) / 2048, (q[1] + q[3] - 1) / 1024]; },
+  /* TIMBUL: tokoh komik diberi isi. Tinggi permukaan ditaksir dari bentuk dan garis tintanya, lalu disinari seperti benda bulat:
+     sisi terang, sisi teduh, cahaya tepi, dan kilap (n = jumlah contoh per lingkaran). Kepala (wa, wb = pusat dan jari-jari)
+     disinari sebagai satu bulatan mulus, supaya garis mata, hidung, dan pipi tidak terbaca sebagai cekungan */
+  progT(n) { return this.pT[n] ||= this.prog(VK_KERTAS, `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+uniform sampler2D tx,hm;uniform vec3 kab,ch;uniform float bts,kuat;uniform vec4 rl,wa,wb;varying vec2 U;varying vec4 Wn;varying float Fg;
+float tg(vec2 q){vec4 s=texture2D(hm,q);return s.a*(.4+.6*smoothstep(.05,.6,dot(s.rgb,vec3(.5,.6,.4))));}
+void main(){vec4 t=texture2D(tx,U);if(t.a<bts)discard;vec2 r=rl.xy,g=vec2(0.),e=vec2(0.);vec2 pa=(U-wa.xy)/wa.zw,pb=(U-wb.xy)/wb.zw;float da=length(pa),db=length(pb),w=1.-smoothstep(.88,1.14,min(da,db));vec2 p=da<db?pa:pb;
+for(int i=0;i<${n};i++){float a=(float(i)+.25)*${(Math.PI * 2 / n).toFixed(5)};vec2 d=vec2(cos(a),sin(a));g+=d*texture2D(hm,U+d*r*24.).a;}
+for(int i=0;i<${n};i++){float a=float(i)*${(Math.PI * 2 / n).toFixed(5)};vec2 d=vec2(cos(a),sin(a));e+=d*tg(U+d*r*9.);}
+g*=${(2 / n).toFixed(5)};e*=${(2 / n).toFixed(5)};vec2 m=g*1.05+e*.95;vec3 N=normalize(mix(normalize(vec3(-m.x*rl.w,m.y,.62)),normalize(vec3(p.x*.62,-p.y*.5,1.)),w));
+float l=dot(N,ch),s=1.-N.z,tp=max(0.,dot(N.xy,-normalize(ch.xy+1e-4)));vec3 k=mix(vec3(.5,.47,.66),vec3(1.16,1.13,1.05),smoothstep(-.3,.86,l));k=mix(k,mix(vec3(.9,.86,.87),vec3(1.08,1.065,1.02),smoothstep(.15,.9,l)),w);
+vec3 c=t.rgb*mix(vec3(1.),k,kuat);float gl=pow(max(0.,dot(N,normalize(ch+vec3(0.,0.,1.)))),26.)*smoothstep(.12,.5,s)*(1.-w);
+c+=(vec3(1.,.97,.9)*gl*.2+vec3(.34,.5,.72)*tp*tp*s*mix(.55,.3,w))*t.a*kuat*smoothstep(.1,.4,dot(t.rgb,vec3(.5)));
+vec4 o=vec4(min(c,vec3(t.a)),t.a)*Wn;o.rgb=mix(o.rgb,kab*o.a,Fg);gl_FragColor=o;}`, ['p', 'u', 'w', 'f']); },
+  /* salinan kecil gambar tokoh: sudah halus dengan sendirinya, dipakai menaksir tinggi permukaan */
+  peta(src, w, h, t) { const g = kanvasGores(w, h), c = g.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.imageSmoothingQuality = KUAL > 1 ? 'low' : 'medium'; c.drawImage(src, 0, 0, w, h); return this.tekstur(g.cv, { t }); },
+  surya: [-.46, .72, .5], // arah datangnya cahaya di dunia
+  sinari(f = 1) { const L = this.surya, n = this.kn, h = Math.hypot(this.dp[0], this.dp[2]) || 1; let x = L[0] * n[0] + L[2] * n[2], z = -(L[0] * this.dp[0] + L[2] * this.dp[2]) / h; x = Math.abs(x) < .3 ? .3 * (x < 0 ? -1 : 1) : x; z = Math.max(.42, z); const l = Math.hypot(x, L[1], z); return [x / l * f, L[1] / l, z / l]; },
   _kertas(L) { // L = [[tekstur, awal, jumlah, batas]]
-    const gl = this.gl, p = this.pK, a = p.a, on = [a.p, a.u, a.w, a.f]; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.vp, false, this.vp); gl.uniform3f(p.u.kab, this.kabut[0] * this.warna[0], this.kabut[1] * this.warna[1], this.kabut[2] * this.warna[2]); gl.uniform1i(p.u.tx, 0); gl.bindBuffer(gl.ARRAY_BUFFER, this.bufK); gl.bufferData(gl.ARRAY_BUFFER, this.arr.subarray(0, this.n * 10), gl.DYNAMIC_DRAW); on.forEach(i => gl.enableVertexAttribArray(i));
+    const gl = this.gl, p = this.pK, a = p.a, on = [a.p, a.u, a.w, a.f]; gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.vp, false, this.vp); const kb = [this.kabut[0] * this.warna[0], this.kabut[1] * this.warna[1], this.kabut[2] * this.warna[2]]; gl.uniform3fv(p.u.kab, kb); gl.uniform1i(p.u.tx, 0); let kini = p; const pt = L.some(q => q[5]) ? this.progT([10, 8, 6, 4][KUAL]) : null; if (pt) { gl.useProgram(pt.p); gl.uniformMatrix4fv(pt.u.vp, false, this.vp); gl.uniform3fv(pt.u.kab, kb); gl.uniform1i(pt.u.tx, 0); gl.uniform1i(pt.u.hm, 1); gl.uniform3fv(pt.u.ch, this.sinari()); gl.useProgram(p.p); } gl.bindBuffer(gl.ARRAY_BUFFER, this.bufK); gl.bufferData(gl.ARRAY_BUFFER, this.arr.subarray(0, this.n * 10), gl.DYNAMIC_DRAW); on.forEach(i => gl.enableVertexAttribArray(i));
     gl.vertexAttribPointer(a.p, 3, gl.FLOAT, false, 40, 0); gl.vertexAttribPointer(a.u, 2, gl.FLOAT, false, 40, 12); gl.vertexAttribPointer(a.w, 4, gl.FLOAT, false, 40, 20); gl.vertexAttribPointer(a.f, 1, gl.FLOAT, false, 40, 36);
-    for (const [t, i, n, b, tulis] of L) if (n) { gl.depthMask(!!tulis); gl.uniform1f(p.u.bts, b); gl.bindTexture(gl.TEXTURE_2D, t); gl.drawArrays(gl.TRIANGLES, i, n); } gl.depthMask(true); on.forEach(i => gl.disableVertexAttribArray(i));
+    for (const [t, i, n, b, tulis, rl] of L) if (n) { const P = rl ? pt : p; if (P !== kini) { gl.useProgram(P.p); kini = P; } gl.depthMask(!!tulis); gl.uniform1f(P.u.bts, b); if (rl) { gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, rl.h); gl.activeTexture(gl.TEXTURE0); gl.uniform4f(P.u.rl, rl.x, rl.y, rl.k || 0, rl.f || 1); gl.uniform1f(P.u.kuat, rl.s ?? 1); gl.uniform4fv(P.u.wa, rl.wa || JAUH_K); gl.uniform4fv(P.u.wb, rl.wb || JAUH_K); } gl.bindTexture(gl.TEXTURE_2D, t); gl.drawArrays(gl.TRIANGLES, i, n); } gl.depthMask(true); on.forEach(i => gl.disableVertexAttribArray(i));
   },
   fogDi: d => D3.pekat ? 1 - Math.exp(-Math.pow(d * D3.pekat / 2.4, 1.35) * 1.55) : (1 - Math.exp(-d * .026)) * .62,
   aturCam() { const k = this.cam, cy = C(k.yaw), sy = S(k.yaw), cp = C(k.pitch), sp = S(k.pitch); this.kn = [cy, 0, sy]; this.dp = [sy * cp, sp, -cy * cp]; this.at = [-sy * sp, cp, cy * sp]; let v = M4.kali(M4.rx(-k.pitch), M4.kali(M4.ry(k.yaw), M4.geser(-k.x, -k.y, -k.z))); if (k.roll) v = M4.kali(M4.rz(k.roll), v); this.pj = M4.persp(k.fov, W / H, this.dekat || .06, this.jauh || 130); this.vp = M4.kali(this.pj, v); },
@@ -173,7 +196,7 @@ float mx=max(c.r,max(c.g,c.b));if(mx>.9)c*=(.9+(1.-exp((.9-mx)*1.4))*.16)/mx;gl_
     gl.viewport(0, 0, w, h); gl.clearColor(...this.kabut.map((q, i) => q * this.warna[i]), 1); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND);
     this._jaring(this.jar.kantor, this.vp); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.n = 0; const L = [], T = this.tek.atlas, awal = () => this.n; let a = awal(); if (o.kaca) o.kaca(this); L.push([T, a, this.n - a, .002]); a = awal(); if (o.noda) o.noda(this); L.push([T, a, this.n - a, .002]);
-    for (const t of o.tokoh || []) if (t.siapGambar(this)) { a = awal(); t.kertas(this); L.push([t.tek, a, this.n - a, .22, true]); }
+    const Tk = (o.tokoh || []).filter(t => t.siapGambar(this)); for (const t of Tk) if (t.jatuh !== false) { a = awal(); t.bayang(this); L.push([t.tek, a, this.n - a, .3]); } for (const t of Tk) { a = awal(); t.kertas(this); L.push([t.tek, a, this.n - a, .22, true, t.timbul()]); }
     a = awal(); if (o.partikel) o.partikel(this); L.push([T, a, this.n - a, .004]); this._kertas(L);
     if (o.senjata) { gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); const P = M4.persp(.82, W / H, .02, 10); this._jaring(this.jar[o.senjata.jaring], M4.kali(P, o.senjata.m), 0); this.pS = M4.kali(P, o.senjata.m); }
   },
@@ -183,6 +206,7 @@ float mx=max(c.r,max(c.g,c.b));if(mx>.9)c*=(.9+(1.-exp((.9-mx)*1.4))*.16)/mx;gl_
 /* ============================================================
    TOKOH: karakter komik (Rig) sebagai papan di dunia 3D
    ============================================================ */
+const JAUH_K = [9, 9, 1, 1]; // tanpa kepala
 const SAT = 218; // satuan rangka per meter
 const GORES_CPU = true; // kanvas CPU: waktunya merata di semua browser, tanpa lonjakan sinkronisasi GPU
 const _gores = {}; // kanvas bersama untuk menggambar tokoh sebelum diunggah
@@ -195,13 +219,17 @@ class Tokoh {
   siapGambar(k) { if (!this.tampak) return false; const dx = this.x - k.cam.x, dz = this.z - k.cam.z, d = Math.hypot(dx, dz); this.d = d; if (d < .15 || d > 1.6 && dx * k.dp[0] + dz * k.dp[2] < -.6) return false; return !!this.tek; }
   /* gambar ulang posenya lalu unggah; dipanggil bergiliran agar ringan */
   lukis(k) {
-    const d = this.d ?? this.jarak(k), hp = KUAL > 1 ? .74 : 1, q = this.tajam ? this.tajam * [1, .9, .74, .6][KUAL] : (d < 2.6 ? .78 : d < 7 ? .48 : .28) * hp, L = this.duo ? DUO : this.luas, w = Math.ceil(L[0] * q / 16) * 16, h = Math.ceil(L[1] * q / 16) * 16, g = kanvasGores(w, h), c = g.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(w / L[0], 0, 0, h / L[1], 0, 0);
-    if (this.duo) gbrDuo(c, this, this.duo); else {
+    const d = (this.d ?? this.jarak(k)) / (this.skala || 1), hp = KUAL > 1 ? .74 : 1, q = this.tajam ? this.tajam * [1, .9, .74, .6][KUAL] : (d < 2.6 ? .78 : d < 7 ? .48 : .28) * hp, L = this.duo ? DUO : this.luas, w = Math.ceil(L[0] * q / 16) * 16, h = Math.ceil(L[1] * q / 16) * 16, g = kanvasGores(w, h), c = g.c; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(w / L[0], 0, 0, h / L[1], 0, 0);
+    KEPALA.length = 0; if (this.duo) gbrDuo(c, this, this.duo); else {
       const o = { ...this.opsi, shadow: false, back: this.belakang, lod: q < .4 }; if (this.look.cape && !this.opsi.polos) auraHitam(c, L[2], L[3], .92, this.rig); if (this.jagoan && this.belakang) { Punggung.gambar(c, this.rig, this.look, L[2], L[3], this.blk || {}); if (this.basah > .02) { c.save(); c.globalCompositeOperation = 'source-atop'; const g = c.createLinearGradient(0, L[3] - 460, 0, L[3] - 180); g.addColorStop(0, `rgba(110,190,235,${.5 * Math.min(1, this.basah * 1.6)})`); g.addColorStop(1, 'rgba(110,190,235,0)'); c.fillStyle = g; c.fillRect(0, 0, L[0], L[1]); c.restore(); } } else { if (!this.look.cape) o.kep = this.jagoan ? .74 : .86; this.rig.draw(c, L[2], L[3], 1, o); if (this.basah > .02) gbrBasah(c, L, this.rig, this.basah); } }
     if (this.merah > .02) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(${this.putihan ? '255,255,255' : '255,24,36'},${this.merah * .7})`; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over'; }
-    this.tek = k.tekstur(g.cv, { t: this.tek }); this.umur = 0; this.lb = L;
+    this.kpl = kepalaUv(w, h); this.tek = k.tekstur(g.cv, { t: this.tek }); this.umur = 0; this.lb = L; this.tkH = k.peta(g.cv, L[0] >> 3, L[1] >> 3, this.tkH);
   }
-  kertas(k) { const L = this.lb, w = L[0] / SAT / 2, h = L[1] / SAT / 2, b = L[3] / SAT, y = this.y + b - h, f = k.fogDi(this.d), t = k.warna, z = 1; let ox = 0; if (this.duo) ox = 0; k.kertas(this.x + ox, y, this.z, k.kn[0] * w * z, 0, k.kn[2] * w * z, 0, h, 0, [0, 0, 1, 1], t[0], t[1], t[2], 1, 0, f); }
+  /* ukuran satuan rangka pada gambarnya + letak kepala */
+  timbul() { const L = this.lb, q = this._tb ||= {}; q.x = 1 / L[0]; q.y = 1 / L[1]; [q.wa, q.wb] = this.kpl; q.h = this.tkH; return q; }
+  /* bayangan badan rebah di lantai: gambar yang sama, digelapkan, condong menjauhi cahaya */
+  bayang(k) { const L = this.lb; if (this.putar || KUAL > 2 && this.d > 9) return; const q = (this.duo ? 1 : this.skala || 1) / SAT / 2, w = L[0] * q * (this.gemuk || 1), h = L[1] * q * .62, n = k.kn, m = Math.hypot(k.dp[0], k.dp[2]) || 1, u = k.sinari(), dx = k.dp[0] / m * .8 - n[0] * Math.sign(u[0]) * .6, dz = k.dp[2] / m * .8 - n[2] * Math.sign(u[0]) * .6, b = L[3] * q * 1.24 - h, a = .34 * clamp(1.25 - (this.y || 0) * .5, 0, 1) * clamp(1.5 - this.d / 16); if (a > .02) k.kertas(this.x + dx * b, .02, this.z + dz * b, n[0] * w, 0, n[2] * w, dx * h, 0, dz * h, [0, 0, 1, 1], .03, .02, .06, a, 0, 0); }
+  kertas(k) { const L = this.lb, q = (this.duo ? 1 : this.skala || 1) / SAT / 2, w = L[0] * q * (this.gemuk || 1), h = L[1] * q, b = L[3] * q * 2 - h, r = this.putar || 0, s = S(r), o = C(r), f = k.fogDi(this.d), t = k.warna; /* putar = berputar di kaki (tawanan tergantung), skala = monster besar */ k.kertas(this.x - k.kn[0] * s * b, this.y + o * b, this.z - k.kn[2] * s * b, k.kn[0] * w * o, s * w, k.kn[2] * w * o, -k.kn[0] * h * s, h * o, -k.kn[2] * h * s, [0, 0, 1, 1], t[0], t[1], t[2], 1, 0, f); }
 }
 /* giliran menggambar ulang: yang dekat dan yang lama tidak diperbarui didahulukan */
 function giliranLukis(L, wajib) { const k = D3, m = [4, 3, 2, 1][KUAL], q = L.filter(t => t.tampak && !(t.jagoan && t.tek && KUAL > 1 && !wajib && FRAME % 2)).map(t => { const d = t.d = t.jarak(k), dx = t.x - k.cam.x, dz = t.z - k.cam.z, dpn = !k.dp || d < 1.6 || dx * k.dp[0] + dz * k.dp[2] > d * .5; return [!t.tek ? 1e3 / (d + 1) : dpn ? t.umur * (t.jagoan ? 200 : t.utama ? 4 : 1) / (1 + d * .16) : 0, t]; }).filter(a => a[0] > 0).sort((a, b) => b[0] - a[0]); const t0 = performance.now(), batas = KUAL > 1 ? 4 : 5; for (let i = 0; i < q.length && (wajib || i < m); i++) { if (i && !wajib && performance.now() - t0 > batas) break; q[i][1].lukis(k); } }
@@ -280,3 +308,27 @@ function ledak3(x, y, z, s = 1, air = false) {
   Pk.sebar(9 * s, x, y, z, 6 * s, () => ({ sel: air ? 'tetes' : 'puing', pantul: !air, g: 13, l: rand(.8, 1.5), s0: rand(.05, .11), s1: rand(.04, .08), vr: rand(-14, 14), c: air ? [1, 1, 1] : pick([[.35, .36, .4], [.6, .62, .66], [.75, .5, .3]]) }), 3);
   if (!air) Pk.sebar(7, x, y + .3, z, 1.1 * s, () => ({ sel: 'asap', l: rand(1.3, 2.3), s0: .4 * s, s1: 1.3 * s, c: [.3, .27, .32], a: .5, vr: rand(-.6, .6), dr: 1 }), .8); Pk.tempel(x, 0, z, 'y', 1.25 * s, 'noda', air ? [.45, .72, .88] : [.16, .13, .15], air ? .5 : .6, 16);
 }
+
+/* ============================================================
+   TIMBUL2D: efek benda bulat yang sama untuk tokoh di menu dan sinematik 2D.
+   Memakai kanvas WebGL kecil tersendiri; bila tidak tersedia, tokoh digambar biasa.
+   ============================================================ */
+const Timbul2D = {
+  siap() {
+    if (this.k !== undefined) return this.k; this.k = null; if (!D3.ok) return null; const v = mkCanvas(64, 64), gl = v.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false }); if (!gl) return null;
+    try { const k = Object.create(D3); Object.assign(k, { gl, pT: {}, an: null, cv: v, tek2: null }); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); k.buf = gl.createBuffer(); v.addEventListener('webglcontextlost', () => { this.k = null; }); this.k = k; } catch (e) { this.k = null; } return this.k;
+  },
+  /* src digambar ulang dengan pencahayaan; u = piksel per satuan rangka. Hasilnya harus segera disalin */
+  olah(src, w, h, u, f = 1) {
+    const k = this.siap(); if (!k || k.gl.isContextLost()) return null; const gl = k.gl, v = k.cv; if (v.width < w || v.height < h) { v.width = Math.max(v.width, w); v.height = Math.max(v.height, h); }
+    const n = [10, 8, 6, 4][KUAL], P = k.progT(n), W0 = src.width, H0 = src.height; k.t1 = k.tekstur(src, { t: k.t1 }); k.t2 = k.peta(src, Math.max(8, Math.round(W0 / u / 8)), Math.max(8, Math.round(H0 / u / 8)), k.t2);
+    const a = w / W0, b = h / H0, V = []; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) V.push(x, y, 0, x < 0 ? 0 : a, y < 0 ? b : 0, 1, 1, 1, 1, 0);
+    gl.viewport(0, 0, w, h); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, k.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(V), gl.DYNAMIC_DRAW); [[0, 3, 0], [1, 2, 12], [2, 4, 20], [3, 1, 36]].forEach(([i, m, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, m, gl.FLOAT, false, 40, o); });
+    gl.uniformMatrix4fv(P.u.vp, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); gl.uniform3f(P.u.kab, 0, 0, 0); gl.uniform3f(P.u.ch, -.5 * f, .62, .6); gl.uniform1f(P.u.bts, .01); gl.uniform1f(P.u.kuat, 1); gl.uniform4f(P.u.rl, u / W0, u / H0, 0, 1); const K = kepalaUv(W0, H0); gl.uniform4fv(P.u.wa, K[0] || JAUH_K); gl.uniform4fv(P.u.wb, K[1] || JAUH_K); gl.uniform1i(P.u.tx, 0); gl.uniform1i(P.u.hm, 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, k.t2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, k.t1); gl.drawArrays(gl.TRIANGLES, 0, 6); return v;
+  },
+  /* pengganti rig.draw untuk tokoh besar yang jadi pusat perhatian */
+  gambar(r, c, x, y, s, o = {}) {
+    if (KUAL > 2 || !this.siap()) return r.draw(c, x, y, s, o); const m = c.getTransform(), kk = Math.min(Math.hypot(m.a, m.b) * s, [1.7, 1.3, .8][KUAL]), w = Math.ceil(900 * kk / 16) * 16, h = Math.ceil(860 * kk / 16) * 16, g = kanvasGores(w, h), q = g.c; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, w, h); q.setTransform(w / 900, 0, 0, h / 860, 0, 0); KEPALA.length = 0; r.draw(q, 450, 740, 1, o);
+    const v = this.olah(g.cv, w, h, w / 900); if (!v) return r.draw(c, x, y, s, o); c.drawImage(v, 0, v.height - h, w, h, x - 450 * s, y - 740 * s, 900 * s, 860 * s);
+  }
+};

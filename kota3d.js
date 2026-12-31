@@ -44,7 +44,7 @@ const Kota = {
     if (!D3.mulai() || !D3.hidup) return this.on = false; if (!this.p1) { this.pasang(); D3.ulang.push(() => { this.pasang(); this.li = -1; if (R && (scr === 'balap' || scr === 'film')) this.bangun(R.li); }); } return this.on = true;
   },
   pasang() {
-    const der = D3.gl.getExtension('OES_standard_derivatives'); void der; this.tek = {}; this.jar = {}; this._ts = new Map();
+    const der = D3.gl.getExtension('OES_standard_derivatives'); void der; this.tek = {}; this.jar = {}; this._ts = new Map(); this._tp = new Map();
     const FR = `precision highp float;uniform sampler2D tx,lm;uniform vec3 sun,cH,cL,cT,kab,zen,mj,ps;uniform vec4 sr;uniform float pek,mlm,wkt,al;uniform vec4 kp[3];uniform vec3 kc[3];varying vec3 P,N,Wn;varying vec2 U,M,L;varying float Y;
 void main(){vec4 t=texture2D(tx,U);if(t.a<.45)discard;vec3 n=normalize(N),v=normalize(P),alb=t.rgb*Wn;float d=length(P);
 vec3 lp=al>.5?texture2D(lm,L).rgb:vec3(1.,1.,1.),li=mix(cT,cL,n.y*.5+.5);float nd=max(dot(n,sun),0.),tn=al>.5&&n.y>.6&&Y<.6?1.:0.;
@@ -72,6 +72,7 @@ void main(){vec3 v=normalize(dp+kn*q.x*sk.x+at*q.y*sk.y);float a=atan(v.x,-v.z)/
   /* benda bergerak: dibuat sekali, dipakai semua level */
   benda(n, fn) { let q = this.jar[n]; if (!q) { const J = new JarK(); fn(J); q = this.jar[n] = this.unggah(J); } return q; },
   /* gambar 2D (kucing, orang, lubang) menjadi tekstur; dibuat sekali per gambar */
+  sprPeta(s) { let t = this._tp.get(s); if (!t) this._tp.set(s, t = D3.peta(s.cv, Math.max(8, Math.round(s.w / 3.6)), Math.max(8, Math.round(s.h / 3.6)))); return t; },
   sprTek(s) { let t = this._ts.get(s); if (!t) this._ts.set(s, t = D3.tekstur(s.cv, {})); return t; },
 
   /* ---------- jalan ---------- */
@@ -125,7 +126,7 @@ void main(){vec3 v=normalize(dp+kn*q.x*sk.x+at*q.y*sk.y);float a=atan(v.x,-v.z)/
     /* langit digambar terakhir di belakang semuanya */
     { const p = this.pL, u = p.u, t = Math.tan(cm.fov / 2); gl.useProgram(p.p); gl.disable(gl.CULL_FACE); gl.bindTexture(gl.TEXTURE_2D, this.tek.langit); gl.uniform1i(u.tx, 0); const cr = C(cm.roll || 0), sr = S(cm.roll || 0), kn = D3.kn, at = D3.at; gl.uniform3f(u.kn, kn[0] * cr + at[0] * -sr, at[1] * -sr, kn[2] * cr + at[2] * -sr); gl.uniform3f(u.at, at[0] * cr + kn[0] * sr, at[1] * cr, at[2] * cr + kn[2] * sr); gl.uniform3fv(u.dp, D3.dp); gl.uniform2f(u.sk, t * W / H, t); gl.uniform3fv(u.kab, q.kabut); gl.uniform3f(u.zen, q.zen[0] + this.kilatT * .5, q.zen[1] + this.kilatT * .5, q.zen[2] + this.kilatT * .6); const ln = Math.hypot(...q.sun); gl.uniform3f(u.sun, q.sun[0] / ln, q.sun[1] / ln, q.sun[2] / ln); gl.uniform3fv(u.cH, q.cHari); gl.uniform1f(u.mlm, q.malam); gl.bindBuffer(gl.ARRAY_BUFFER, this.bL); gl.enableVertexAttribArray(p.a.p); gl.vertexAttribPointer(p.a.p, 2, gl.FLOAT, false, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.disableVertexAttribArray(p.a.p); }
     /* papan iklan, bayangan, orang, dan partikel */
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); D3.n = 0; const L = [], A = D3.tek.atlas, isi = (t, bts, tulis, fn) => { const a = D3.n; fn(D3); if (D3.n > a) L.push([t, a, D3.n - a, bts, tulis]); }; o.kertas(D3, isi, A); D3._kertas(L); D3.kabut = sKab; D3.warna = sWar; D3.pekat = sPek;
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); D3.n = 0; const L = [], A = D3.tek.atlas, isi = (t, bts, tulis, fn, rl) => { const a = D3.n; fn(D3); if (D3.n > a) L.push([t, a, D3.n - a, bts, tulis, rl]); }; o.kertas(D3, isi, A); D3._kertas(L); D3.kabut = sKab; D3.warna = sWar; D3.pekat = sPek;
   },
   /* potongan jalan di luar pandangan dilewati */
   _tampak(c, B) { const m = this.vp, cm = D3.cam; let a = 0, b = 0, d = 0; const n = 12; for (let i = 0; i < n; i++) { const s = [0, .5, 1][i % 3] * PJG, x = i % 6 < 3 ? B[0] : B[3], y = i < 6 ? B[1] : B[4], q = c.k * s, lx = c.k * s * s * .5, h = c.h + q, X = c.x + s * S(c.h) + lx * C(c.h) + x * C(h) - cm.x, Y = this.tg(c, s) + y - cm.y, Z = c.z - s * C(c.h) + lx * S(c.h) + x * S(h) - cm.z, w = m[3] * X + m[7] * Y + m[11] * Z + m[15], v = m[0] * X + m[4] * Y + m[8] * Z + m[12]; if (v < -w) a++; if (v > w) b++; if (w < .1) d++; } return a < n && b < n && d < n; },

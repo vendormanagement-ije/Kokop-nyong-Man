@@ -1,6 +1,6 @@
 'use strict';
 /* ============================================================
-   KEJADIAN DI JALAN: empat jurus baru, Monster Nazrul, adegan gerak lambat,
+   KEJADIAN DI JALAN: empat jurus baru, Nazrul Gaming, adegan gerak lambat,
    rudal raksasa, dan omelan warga (jagoan yang sedang tidak dipakai)
    ============================================================ */
 /* s = lama ancang-ancang (dtk), a = lama serangan, mulai = level pertama jurus ini dipakai */
@@ -89,7 +89,7 @@ function updSinema(dt) { const r = R, f = r.film; if (!f) return dt; f.t += dt; 
 function gbrSinema(c) { const f = R.film; if (!f) return; const m = Math.min(1, f.t * 6, (f.d - f.t) * 5), h = 112 * m; c.fillStyle = '#0d080f'; c.fillRect(0, 0, W, h); c.fillRect(0, H - h, W, h); gbrUcapB(c, f); if (!f.kata) return; const t = f.kt; if (t < 1.35) sfxText(c, f.kata, W / 2 + S(R.t * 60) * 3, H - 235, f.n === 'raksasa' ? 170 : 138, f.col, -.05, backOut(t / .22) * (1 + t * .05), Math.min(1, (1.35 - t) * 4)); }
 
 /* ============================================================
-   MONSTER NAZRUL: kadang menghadang di tengah jalan, kadang naik MOBIL BAKWAN membantu
+   NAZRUL GAMING: kadang menghadang di tengah jalan, kadang naik MOBIL BAKWAN membantu
    Kokop-nyong Man. Mobilnya jadi sasaran kedua dengan bar tenaga sendiri.
    hp = ketahanan mobil tiap level, lama = berapa detik dia membantu, jeda = jarak antar lemparan bakwan
    ============================================================ */
@@ -103,15 +103,15 @@ function dekatN(t) {
 }
 function munculNazrul(mobil) {
   const r = R, t = new Tokoh(NAZRUL, { anim: mobil ? 'ejek' : 'hadang' }); t.rig.play(mobil ? 'ejek' : 'hadang');
-  if (mobil) { const hp = NZ_MOBIL.hp[r.li] * (r.kendur > 1 ? .85 : 1); r.nz = { tok: t, mobil: 1, z: r.pos + 85, g: 85, x: r.k.x > 0 ? -3.4 : 3.4, tx: 0, hp, max: hp, v: 1, st: 'mobil', t: 0, at: 3.4, bk: [], gy: 0 }; Fx.word('NAZRUL IKUT MEMBANTU KOKOP!', W / 2, 320, 78, '#ffb52e', { l: 1.5, r: -.03 }); Snd.play('klakson'); Snd.play('turbo'); Ucap.kata(pick(NZ_MOBIL.datang), { siapa: 'gombal', sela: true }); return; }
-  r.nz = { tok: t, z: r.pos + 66, x: clamp(r.x, -3.5, 3.5), y: 0, hp: 5 + r.li * 2, st: 'hadang', t: 0 }; for (const e of r.E) if (!e.J.bonus && !e.J.datar && Math.abs(e.z - r.pos - 60) < 48 && e.z > r.pos + 14) e.mati = 1; Fx.word('MONSTER NAZRUL MENGHADANG!', W / 2, 320, 78, '#ffd23f', { l: 1.4, r: -.03 }); Snd.play('monster'); Ucap.kata(pick(NZ_KATA), { siapa: 'gombal' });
+  if (mobil) { const hp = NZ_MOBIL.hp[r.li] * (r.kendur > 1 ? .85 : 1); r.nz = { tok: t, mobil: 1, z: r.pos + 85, g: 85, x: r.k.x > 0 ? -3.4 : 3.4, tx: 0, hp, max: hp, v: 1, st: 'mobil', t: 0, at: 3.4, bk: [], gy: 0 }; Fx.word('NAZRUL GAMING IKUT MEMBANTU KOKOP!', W / 2, 320, 78, '#ffb52e', { l: 1.5, r: -.03 }); Snd.play('klakson'); Snd.play('turbo'); Ucap.kata(pick(NZ_MOBIL.datang), { siapa: 'gombal', sela: true }); return; }
+  r.nz = { tok: t, z: r.pos + 66, x: clamp(r.x, -3.5, 3.5), y: 0, hp: 5 + r.li * 2, st: 'hadang', t: 0 }; for (const e of r.E) if (!e.J.bonus && !e.J.datar && Math.abs(e.z - r.pos - 60) < 48 && e.z > r.pos + 14) e.mati = 1; Fx.word('NAZRUL GAMING MENGHADANG!', W / 2, 320, 78, '#ffd23f', { l: 1.4, r: -.03 }); Snd.play('monster'); Ucap.kata(pick(NZ_KATA), { siapa: 'gombal' });
 }
 function updNazrulB(dt) {
   const r = R, N = r.nz; if (r.phase !== 'main' || !Kota.on) { if (N) { N.tok.rig.update(dt, 0, 1); if (N.mobil) { N.sr = null; N.bk = []; N.z += r.q.v * (r.phase === 'menang' ? .3 : 1.2) * dt; if (r.phase === 'menang') N.tok.rig.play('takut'); } } return; }
   if (!N) { if (r.pos > r.nzZ && r.pos < r.q.jarak - 260 && !r.film) { const n = r.nzN = (r.nzN ?? (r.li ? 1 : 0)) + 1, mobil = n % 2 === 0 && r.pos < r.q.jarak - 700; r.nzZ = r.pos + rand(700, 950); munculNazrul(mobil); } return; }
   N.t += dt; N.tok.rig.update(dt, 0, 1); N.tok.merah = Math.max(0, N.tok.merah - dt * 4); if (N.mobil) { updMobilN(N, dt); return; }
   const rel = N.z - r.pos; N.y = Math.max(0, S(r.t * 9)) * .16;
-  if (N.st === 'hadang') { N.z += r.q.v * .5 * dt; N.vx = damp(N.vx || 0, rel > 9 ? clamp((r.x - N.x) * 1.5, -1, 1) * (2.1 + r.li * .5) : 0, 6, dt); N.x = clamp(N.x + N.vx * dt, -4.6, 4.6); if (rel < 1.8 && rel > -1 && Math.abs(N.x - r.x) < 1.75 && r.inv <= 0) { if (lukaB('DIADANG NAZRUL!')) { r.v *= .25; Snd.play('mental'); ledakB(r.x, 1.6, 1, .55); r.vx = (r.x < N.x ? -1 : 1) * 7; } N.st = 'mental'; N.vx = (N.x < r.x ? -1 : 1) * 6; N.vy = 7; N.tok.rig.play('terpental'); } else if (rel < 0 && !N.lwt) { N.lwt = 1; tambahSkor(200, W / 2, 600); Fx.word('LOLOS DARI NAZRUL!', W / 2, 520, 62, '#8fe08a', { l: .8 }); } }
+  if (N.st === 'hadang') { N.z += r.q.v * .5 * dt; N.vx = damp(N.vx || 0, rel > 9 ? clamp((r.x - N.x) * 1.5, -1, 1) * (2.1 + r.li * .5) : 0, 6, dt); N.x = clamp(N.x + N.vx * dt, -4.6, 4.6); if (rel < 1.8 && rel > -1 && Math.abs(N.x - r.x) < 1.75 && r.inv <= 0) { if (lukaB('DIADANG NAZRUL GAMING!')) { r.v *= .25; Snd.play('mental'); ledakB(r.x, 1.6, 1, .55); r.vx = (r.x < N.x ? -1 : 1) * 7; } N.st = 'mental'; N.vx = (N.x < r.x ? -1 : 1) * 6; N.vy = 7; N.tok.rig.play('terpental'); } else if (rel < 0 && !N.lwt) { N.lwt = 1; tambahSkor(200, W / 2, 600); Fx.word('LOLOS DARI NAZRUL GAMING!', W / 2, 520, 62, '#8fe08a', { l: .8 }); } }
   else if (N.st === 'minggir') { N.z += r.q.v * .45 * dt; N.x += Math.sign(N.arah) * 7.5 * dt; } else { N.z += r.v * .7 * dt; N.x += N.vx * dt; N.vy -= 15 * dt; N.yy = Math.max(0, (N.yy || 0) + N.vy * dt); N.y = N.yy; }
   if (rel < -7 || Math.abs(N.x) > 11) r.nz = null;
 }
@@ -129,13 +129,13 @@ function updMobilN(N, dt) {
   N.at -= dt; if (N.sr) { const s = N.sr; s.t += dt; if (s.t < s.T * .7) s.x += clamp(r.x - s.x, -3.4 * dt, 3.4 * dt); if (s.t >= s.T && s.n > 0) { s.jd = (s.jd || 0) - dt; if (s.jd <= 0) { s.jd = .17; s.n--; N.bk.push({ t: 0, d: .62, x: s.x + rand(-.35, .35), x0: N.x, g0: N.g }); Snd.play('lempar'); if (!s.n) { N.sr = null; N.at = NZ_MOBIL.jeda[r.li] * rand(.85, 1.2) * r.kendur; N.tok.rig.play('ejek'); } } } }
   else if (N.at <= 0 && k.st === 'jalan' && !k.jr && !r.film && N.g < 30) { N.ke = (N.ke || 0) + 1; if (N.ke % 3 === 0 && (N.obat || 0) < 3 && k.hp < k.max * .9) { N.obat = (N.obat || 0) + 1; N.at = 1.8; N.bk.push({ t: 0, d: .8, kokop: 1, x0: N.x, g0: N.g }); N.tok.rig.play('lempar'); N.tok.rig.at = 0; } else { N.sr = { t: 0, T: r.li ? .95 : 1.15, x: r.x, n: 3 + (r.li > 1 ? 1 : 0) }; N.tok.rig.play('lempar'); N.tok.rig.at = 0; if (N.ke < 2) Ucap.kata(NZ_MOBIL.lempar, { siapa: 'gombal', sela: true }); Snd.play('awas'); } }
   if (N.hp < N.max * .5 && Math.random() < dt * 18) asapB(N.x + rand(-.6, .6), N.g - 1.8, 1.2, { sel: 'kepul', c: [.4, .37, .39], a: .5, vy: 1.8, l: 1.1, s0: .25, s1: 1 }, .8);
-  if (!N.sr && !N.bk.length && (N.t > NZ_MOBIL.lama || N.z > r.q.jarak - 150)) { N.st = 'pamit'; r.nzZ = Math.max(r.nzZ, r.pos + 600); Fx.word('NAZRUL PAMIT PULANG', W / 2, 360, 60, '#ffe9b0', { l: 1 }); Ucap.kata(NZ_MOBIL.pamit, { siapa: 'gombal' }); }
+  if (!N.sr && !N.bk.length && (N.t > NZ_MOBIL.lama || N.z > r.q.jarak - 150)) { N.st = 'pamit'; r.nzZ = Math.max(r.nzZ, r.pos + 600); Fx.word('NAZRUL GAMING PAMIT PULANG', W / 2, 360, 60, '#ffe9b0', { l: 1 }); Ucap.kata(NZ_MOBIL.pamit, { siapa: 'gombal' }); }
 }
 function kenaNazrul(d) {
   const r = R, N = r.nz; if (!N) return;
   if (N.st === 'mobil') { N.hp -= d; N.goyang = 1; N.tok.merah = .6; N.tok.putihan = 1; r.combo++; r.best = Math.max(r.best, r.combo); const p = pj(N.x, N.g, 2.4); tambahSkor(Math.round(d * 6) * 10, p[0], p[1] - 40); percikB(N.x + rand(-.6, .6), N.g - 2, rand(.9, 1.9), 9, () => pick([[1, .9, .5], warnaRGB(r.w.col)]), 6); if (N.hp > 0) return;
-    N.st = 'rusak'; N.sr = null; N.bk = []; N.rt = 0; N.ry = 0; N.vz = r.v * .8; N.arah = N.x || 1; N.tok.rig.play('setrum'); ledakB(N.x, N.g, 1, 1.9); for (let i = 0; i < 14; i++) asapB(N.x + rand(-.6, .6), N.g, 1.6, { sel: 'puing', c: [.95, .66, .2], g: 9, vx: rand(-5, 5), vy: rand(4, 9), vz: rand(-3, 3), l: 1.5, s0: .24, s1: .2, vr: rand(-9, 9) }, .7); Snd.play('ledak'); Snd.play('tabrak'); r.kilat = .5; r.shake = 24; getar(140); tambahSkor(1200, W / 2, 560); tambahHati(); r.nzZ = Math.max(r.nzZ, r.pos + 650); Ucap.kata(NZ_MOBIL.kalah, { siapa: 'gombal', sela: true, utama: true }); if (r.k.hp > 0) kenaMusuh(r.k.max * .05, pj(r.k.x, r.k.gap, 1.4), ''); if (bolehFilmB('nazrul', 30, 6)) sinemaNazrul(); else Fx.word('MOBIL NAZRUL KO!', W / 2, 400, 104, '#8fe08a', { l: 1.3 }); return; }
-  if (N.st !== 'hadang') return; N.hp -= d; N.tok.merah = .7; N.tok.putihan = 1; N.x = clamp(N.x + (N.x >= r.x ? .5 : -.5) * Math.min(2, d), -5, 5); percikB(N.x, N.z - r.pos - .4, 2.6, 8, warnaRGB(r.w.col), 5); if (N.hp <= 0) { N.st = 'minggir'; N.arah = N.x || 1; N.tok.rig.play('takut'); tambahSkor(400, W / 2, 560); tambahHati(); Fx.word('NAZRUL MINGGIR!', W / 2, 420, 84, '#8fe08a', { l: 1 }); Snd.play('mental'); Ucap.kata(NZ_MINGGIR, { siapa: 'gombal', sela: true }); }
+    N.st = 'rusak'; N.sr = null; N.bk = []; N.rt = 0; N.ry = 0; N.vz = r.v * .8; N.arah = N.x || 1; N.tok.rig.play('setrum'); ledakB(N.x, N.g, 1, 1.9); for (let i = 0; i < 14; i++) asapB(N.x + rand(-.6, .6), N.g, 1.6, { sel: 'puing', c: [.95, .66, .2], g: 9, vx: rand(-5, 5), vy: rand(4, 9), vz: rand(-3, 3), l: 1.5, s0: .24, s1: .2, vr: rand(-9, 9) }, .7); Snd.play('ledak'); Snd.play('tabrak'); r.kilat = .5; r.shake = 24; getar(140); tambahSkor(1200, W / 2, 560); tambahHati(); r.nzZ = Math.max(r.nzZ, r.pos + 650); Ucap.kata(NZ_MOBIL.kalah, { siapa: 'gombal', sela: true, utama: true }); if (r.k.hp > 0) kenaMusuh(r.k.max * .05, pj(r.k.x, r.k.gap, 1.4), ''); if (bolehFilmB('nazrul', 30, 6)) sinemaNazrul(); else Fx.word('MOBIL NAZRUL GAMING KO!', W / 2, 400, 104, '#8fe08a', { l: 1.3 }); return; }
+  if (N.st !== 'hadang') return; N.hp -= d; N.tok.merah = .7; N.tok.putihan = 1; N.x = clamp(N.x + (N.x >= r.x ? .5 : -.5) * Math.min(2, d), -5, 5); percikB(N.x, N.z - r.pos - .4, 2.6, 8, warnaRGB(r.w.col), 5); if (N.hp <= 0) { N.st = 'minggir'; N.arah = N.x || 1; N.tok.rig.play('takut'); tambahSkor(400, W / 2, 560); tambahHati(); Fx.word('NAZRUL GAMING MINGGIR!', W / 2, 420, 84, '#8fe08a', { l: 1 }); Snd.play('mental'); Ucap.kata(NZ_MINGGIR, { siapa: 'gombal', sela: true }); }
 }
 /* gambar mobil bakwan, jalur bahaya, dan bakwan yang terbang */
 function gbrNazrul3(add, K1, Sn) {
@@ -145,7 +145,7 @@ function gbrNazrul3(add, K1, Sn) {
 }
 /* bar tenaga di atas mobilnya saja, supaya layar tidak penuh pemberitahuan */
 function gbrNazrul2(c) {
-  const r = R, N = r.nz; if (!N || N.st !== 'mobil' || r.film || r.phase !== 'main') return; const p = pj(N.x, N.g, 4.5); if (p[3] < 1) return; const w = 250, x = clamp(p[0], 170, W - 170) - w / 2, y = clamp(p[1], 250, 520); text(c, 'NAZRUL', x + w / 2, y - 20, 34, { col: '#ffd76a', out: 8, w: 800 }); rr(c, x - 5, y - 5, w + 10, 28, 10); c.fillStyle = '#1a1018'; c.fill(); c.fillStyle = '#ffe9c0'; c.fillRect(x, y, w * clamp(N.v), 18); c.fillStyle = '#ff9a2e'; c.fillRect(x, y, w * clamp(N.hp / N.max), 18); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y + 2, w * clamp(N.hp / N.max), 5);
+  const r = R, N = r.nz; if (!N || N.st !== 'mobil' || r.film || r.phase !== 'main') return; const p = pj(N.x, N.g, 4.5); if (p[3] < 1) return; const w = 250, x = clamp(p[0], 170, W - 170) - w / 2, y = clamp(p[1], 250, 520); text(c, 'NAZRUL GAMING', x + w / 2, y - 20, 34, { col: '#ffd76a', out: 8, w: 800 }); rr(c, x - 5, y - 5, w + 10, 28, 10); c.fillStyle = '#1a1018'; c.fill(); c.fillStyle = '#ffe9c0'; c.fillRect(x, y, w * clamp(N.v), 18); c.fillStyle = '#ff9a2e'; c.fillRect(x, y, w * clamp(N.hp / N.max), 18); c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x, y + 2, w * clamp(N.hp / N.max), 5);
   if (N.sr) { const q = pj(N.sr.x, Pt.touch ? 5.5 : 1.8, .4); sfxText(c, 'AWAS BAKWAN!', clamp(q[0], 340, W - 340), q[1] - 30, 56, '#ffb52e', 0, 1 + S(r.t * 20) * .06); }
 }
 /* ============================================================

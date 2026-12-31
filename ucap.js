@@ -9,7 +9,7 @@ const Ucap = {
   /* putar = laju putar (di bawah 1: lebih berat dan besar), keras, gema */
   gaya: {
     narator: { putar: 1, keras: 1.5 }, kokop: { putar: .88, keras: 1.45 }, jurus: { putar: .84, keras: 1.65, gema: 1 }, gombal: { putar: .93, keras: 1.4 }, rudiee: { putar: .97, keras: 1.55 }, hero: { putar: 1, keras: 1.4 }, warga: { putar: 1.07, keras: 1.35 }, mbak: { putar: 1, keras: 1.4 },
-    h0: { putar: 1 }, h1: { putar: 1.03 }, h2: { putar: 1.02 }, h3: { putar: .97 }, h4: { putar: 1 }, h5: { putar: .88, gema: 1 }, h6: { putar: 1.06 }, h7: { putar: 1.08 }, h8: { putar: .92 }
+    judul: { putar: .86, keras: 1.9, gema: 1 }, h0: { putar: 1 }, h1: { putar: 1.03 }, h2: { putar: 1.02 }, h3: { putar: .97 }, h4: { putar: 1 }, h5: { putar: .88, gema: 1 }, h6: { putar: 1.06 }, h7: { putar: 1.08 }, h8: { putar: .92 }
   },
   cari(s, n) { const D = window.SUARA; if (!D) return null; const i = D.teks[n + '|' + s] ?? D.teks['|' + s]; return i === undefined ? null : i; },
   lama(i) { return SUARA.klip[i].length * .75 / SUARA.bita; },
@@ -28,6 +28,11 @@ const Ucap = {
   urai(i) {
     const s = atob(SUARA.klip[i]), d = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) d[k] = s.charCodeAt(k);
     return new Promise((ya, tidak) => { const p = Snd.ac.decodeAudioData(d.buffer, ya, tidak); if (p && p.catch) p.catch(() => { }); }).then(b => { this.simpan.set(i, b); if (this.simpan.size > 36) this.simpan.delete(this.simpan.keys().next().value); return b; });
+  },
+  /* teriakan nama permainan; klipnya di judul.js supaya siap sebelum suara.js selesai dimuat */
+  judul() {
+    if (Save.d.bisu || Save.d.bisuUcap || !Snd.ac || typeof JUDUL_KLIP === 'undefined') return; const s = atob(JUDUL_KLIP), d = new Uint8Array(s.length), tiket = {}; for (let k = 0; k < s.length; k++) d[k] = s.charCodeAt(k); this.diam(); this.siapaKini = 'judul'; this.kini = tiket; this.sampai = performance.now() + 2500;
+    const p = Snd.ac.decodeAudioData(d.buffer, b => { if (this.kini === tiket) this.putar(b, this.gaya.judul.putar, this.gaya.judul); }, () => { this.sampai = 0; }); if (p && p.catch) p.catch(() => { });
   },
   redam() { if (!Snd.ac || !Snd.mus) return; const a = Snd.mus.gain, w = Snd.ac.currentTime; a.cancelScheduledValues(w); a.setTargetAtTime(.1, w, .05); a.setTargetAtTime(.34, w + Math.max(0, this.sampai - performance.now()) / 1000, .25); },
   putar(b, laju, g) {

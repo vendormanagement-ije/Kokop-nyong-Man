@@ -24,6 +24,12 @@ const Snd = {
     f.type = o.ty || 'bandpass'; f.Q.value = o.q || 1; f.frequency.setValueAtTime(o.f0 || 1500, t); f.frequency.exponentialRampToValueAtTime(o.f1 || o.f0 || 1500, t + dur);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.v ?? .3, t + (o.at || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(o.bus || this.fx); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
   },
+  /* nada panjang yang bertahan (gesek dan tiup), dua gergaji sedikit sumbang supaya tebal */
+  panjang(f, dur, o = {}) {
+    if (!this.ac) return; const a = this.ac, t = o.t ?? a.currentTime, g = a.createGain(), l = a.createBiquadFilter(), v = o.v ?? .1, at = Math.min(o.at || .08, dur * .4); l.type = 'lowpass'; l.frequency.setValueAtTime((o.lp || 1200) * .5, t); l.frequency.linearRampToValueAtTime(o.lp || 1200, t + at * 1.6);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.setValueAtTime(v, t + Math.max(at, dur * .7)); g.gain.linearRampToValueAtTime(0, t + dur); l.connect(g); g.connect(o.bus || this.fx);
+    for (const d of [-6, 6]) { const s = a.createOscillator(); s.type = o.ty || 'sawtooth'; s.frequency.value = f; s.detune.value = d; s.connect(l); s.start(t); s.stop(t + dur + .05); }
+  },
   /* suara mirip mulut: dua formant bergeser, mis. "mmm" ke "aaah"; F = [[f1 awal, akhir], [f2 awal, akhir]] */
   vokal(f0, f1, dur, F, o = {}) {
     if (!this.ac) return; const a = this.ac, t = a.currentTime + (o.dl || 0), os = a.createOscillator(), g = a.createGain(), v = o.v ?? .5; os.type = 'sawtooth'; os.frequency.setValueAtTime(f0, t); os.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -116,16 +122,29 @@ const Snd = {
   /* pola 16 langkah; angka = semitone dari nada dasar, null = diam */
   songs: {
     menu: { bpm: 104, root: 50, prog: [0, 5, 7, 0], min: 0, bass: [0, , , 0, , , 7, , 0, , , 0, , 10, 7, ,], lead: [[12, , 16, , 19, , 16, , 14, , 12, , , , , ,], [17, , 16, , 14, , 12, , 16, , , , , , , ,]], k: 'x...x...x...x.x.', s: '....x.......x...', h: 'x.xxx.xxx.xxx.xx' },
+    /* tampilan awal: megah dan tegang, ala cuplikan film laga */
+    judul: { bpm: 100, root: 50, dram: 1, kord: [[0, 3, 7], [-4, 0, 3], [-7, -4, 0], [-5, -1, 2]], gesek: [0, 0, 7, 0, 0, 12, 0, 7, 0, 0, 7, 0, 12, 0, 7, 10], k: ['x.....x.x.......', 'x.....x.x...x.xx'],
+      lead: [[0, , , , , , 3, , 7, , , , , , , ,], [8, , , , , , 7, , 3, , , , 5, , , ,], [5, , , , , , 8, , 12, , , , , , , ,], [11, , , , , , , , 7, , , , 4, , , ,], [12, , , , , , 15, , 14, , 12, , , , , ,], [15, , , , , , 12, , 8, , , , 10, , , ,], [12, , , , 10, , 8, , 5, , , , 8, , , ,], [7, , , , 11, , , , 14, , , , , , , ,]] },
     balap: { bpm: 154, root: 45, prog: [0, 0, 5, 3], min: 0, bass: [0, , 12, 0, , 12, 0, , 0, , 12, 0, 7, , 10, ,], lead: [[12, , 12, 16, , 19, , 16, 21, , 19, , 16, , 14, ,], [24, , 21, , 19, , 16, , 14, 16, , 19, , , , ,]], k: 'x..xx...x..xx...', s: '....x.......x..x', h: 'x.xxx.xxx.xxx.xx' },
     m0: { bpm: 122, root: 45, prog: [0, 0, 5, 7], min: 1, bass: [0, , 0, , 12, , 0, 0, , 0, , 10, , 7, 10, ,], lead: [[12, , , 15, , , 17, , 19, , 17, , 15, , , ,], [, , 12, 15, , 12, , , 10, , 12, , , , , ,]], k: 'x..x..x.x..x..x.', s: '....x.......x..x', h: 'x.x.x.x.x.x.x.xx' },
     m1: { bpm: 132, root: 47, prog: [0, 3, 5, 7], min: 1, bass: [0, , , 0, , 7, 0, , 0, , , 0, 10, , 7, ,], lead: [[12, 12, , 15, , 12, , 19, , 17, , 15, , 12, , ,], [19, , 20, 19, , 17, , 15, , 17, , 12, , , , ,]], k: 'x...x..xx...x.x.', s: '....x..x....x..x', h: 'xxx.xxx.xxx.xxxx' },
     m2: { bpm: 142, root: 43, prog: [0, 0, 8, 7], min: 1, bass: [0, 0, , 0, , 0, 12, , 0, 0, , 0, 11, , 7, ,], lead: [[12, , 14, 15, , 19, , 20, 19, , 15, , 14, , 12, ,], [24, , 23, 20, , 19, , 15, , 14, , 15, 12, , , ,]], k: 'x.x.x..xx.x.x..x', s: '....x..x....x.xx', h: 'xxxxxxxxxxxxxxxx' }
   },
   music(n) { if (this.songName === n) return; this.songName = n; this.song = this.songs[n] || null; this.step = 0; if (this.ac) this.next = this.ac.currentTime + .08; },
+  /* satu langkah musik dramatis: genderang besar, gesek cepat, paduan nada panjang, dan terompet */
+  dramatis(s, i, bar, t, sp) {
+    const m = this.mus, hz = n => 440 * Math.pow(2, (n - 69) / 12), K = s.kord[bar % 4], r = K[0], k = s.k[bar % 2][i], L = s.lead[bar % s.lead.length], n = L[i], q = bar % 4 === 3;
+    if (k === 'x') { this.tone(105, 40, .42, { t, v: i ? .6 : .95, bus: m }); this.noise(.16, { t, f0: 420, f1: 120, v: .5, q: .6, bus: m }); }
+    if (!i && bar % 4 === 0) { this.noise(1.9, { t, f0: 6500, f1: 3200, ty: 'highpass', v: .2, bus: m }); this.tone(62, 34, 1.3, { t, v: .9, bus: m }); }
+    if (q && i > 7) this.noise(.1, { t, f0: 1700, v: .06 + (i - 8) * .035, q: .8, bus: m });
+    const g = hz(s.root + r + s.gesek[i] - (s.gesek[i] === 10 && K[1] - r === 4 ? 1 : 0)); this.tone(g, g, sp * .95, { t, ty: 'sawtooth', v: i % 4 ? .13 : .22, lp: 1500, bus: m }); if (i % 2 === 0) this.tone(g / 2, g / 2, sp * 1.6, { t, ty: 'sawtooth', v: .26, lp: 480, bus: m });
+    if (!i) for (const x of K) this.panjang(hz(s.root + 12 + x), sp * 16.4, { t, at: .3, v: .055, lp: 1300, bus: m });
+    if (n != null) { let d = 1; while (i + d < 16 && L[i + d] == null) d++; const f = hz(s.root + 12 + n), w = sp * d * .98; this.panjang(f, w, { t, at: .05, v: .13, lp: 1900, bus: m }); this.panjang(f / 2, w, { t, at: .06, v: .1, lp: 900, bus: m }); }
+  },
   tick() {
     const a = this.ac, s = this.song; if (!a || !s || a.state !== 'running') return; if (this.next < a.currentTime - .3) this.next = a.currentTime + .05;
     while (this.next < a.currentTime + .14) {
-      const i = this.step % 16, bar = Math.floor(this.step / 16), ch = s.prog[bar % 4], t = this.next, m = this.mus, hz = n => 440 * Math.pow(2, (n - 69) / 12), sp = 15 / s.bpm;
+      const i = this.step % 16, bar = Math.floor(this.step / 16), t = this.next, m = this.mus, hz = n => 440 * Math.pow(2, (n - 69) / 12), sp = 15 / s.bpm; if (s.dram) { this.dramatis(s, i, bar, t, sp); this.next += sp; this.step++; continue; } const ch = s.prog[bar % 4];
       if (s.k[i] === 'x') { this.tone(130, 46, .16, { t, v: .85, bus: m }); }
       if (s.s[i] === 'x') { this.noise(.11, { t, f0: 1900, v: .4, bus: m }); this.tone(330, 190, .08, { t, ty: 'triangle', v: .3, bus: m }); }
       if (s.h[i] === 'x') this.noise(.035, { t, f0: 7500, ty: 'highpass', v: i % 4 === 2 ? .2 : .1, bus: m });

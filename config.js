@@ -56,7 +56,7 @@ const KOKOP = { skin: '#dda274', hair: 'slick', hairCol: '#1b191d', type: 'bombe
 /* Rudiee sebelum kena kutukan: Direktur Dessnaram */
 const RUDIEE = { ...KOKOP, minPucker: 0, cape: null, type: 'shirt', puff: false, jeans: false, top: '#f6f2ea', tie: '#a3222f', pants: '#23263a', shoe: 'pantofel', pocket: false };
 
-/* Monster Nazrul: rekan kantor yang hobinya menghalangi tembakan sambil minta gorengan */
+/* Nazrul Gaming: rekan kantor yang hobinya menghalangi tembakan sambil minta gorengan */
 const NAZRUL = { skin: '#d8a47c', hairCol: '#17151a', type: 'shirt', short: true, top: '#6d7352', pants: '#242a3d', shoeCol: '#3a2e28', lanyard: '#26272f', watch: true, fat: 11, sh: 58, tebal: 1.08, h: 1.05, w: 1.05,
   muka: { lebar: 38, rahang: 33.5, dagu: 15, tinggi: 49, telinga: 1.12, rambut: 'belah', dagu2: true, mata: { w: 8.8, h: 5.2, sipit: 1.1, sayu: .3 }, alis: { t: 4.4, l: 11, y: -15, a: 2.4 }, hidung: 9.6, bibir: { w: 16.5, t: 4.6, col: '#b2665a' }, senyum: .66, gigi: true } };const WARGA = {
   karyawan: { skin: '#e3b086', hair: 'pony', hairCol: '#2a1c1a', lash: true, lip: '#d0555a', type: 'blouse', top: '#e7789a', pants: '#2b2d3a', slim: true, sh: 43, h: .95, lanyard: '#2f6fb5', shoe: 'pantofel' },
