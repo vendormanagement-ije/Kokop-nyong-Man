@@ -30,7 +30,7 @@ function updManjah(dt) {
     if (k.t > k.T * .42) k.L[0] += clamp(r.x - k.L[0], -5 * dt, 5 * dt); if (Math.random() < dt * 9) { const p = pj(k.x, k.gap, 2.6); Fx.love(p[0] + rand(-50, 50), p[1], 1); }
     if (k.t <= 0) { k.st = 'cium'; k.t = CIUM; k.sp = k.L.length > 1 ? 0 : q.sapu * Math.sign(r.x - k.L[0] || 1); Snd.play('manjahlepas'); r.shake = Math.max(r.shake, 7); } return; }
   k.L[0] = clamp(k.L[0] + (k.sp || 0) * dt, -5.6, 5.6); const tiba = CIUM - k.t > SAMPAI;
-  if (tiba && r.y < 9 && k.L.some(x => Math.abs(x - r.x) < 1.3) && r.inv <= 0) { const ts = r.tameng, p = pj(r.x, .2, 1); if (lukaB('DICIUM MANJAH!')) { r.splat = 1; r.v *= .6; Snd.play('chup'); } else if (ts) Fx.wet(W / 2, 700, 14); Fx.love(p[0], p[1], 16); }
+  if (tiba && r.y < 9 && k.L.some(x => Math.abs(x - r.x) < 1.3) && r.inv <= 0) { const ts = r.tameng, p = pj(r.x, .2, 1); if (lukaB('DICIUM MANJAH!')) { r.splat = 1; r.v *= .6; Snd.play('chup'); sinemaKena('manjah', 'DICIUM MANJAH!', '#ff6fa8'); } else if (ts) Fx.wet(W / 2, 700, 14); Fx.love(p[0], p[1], 16); }
   if (tiba && Math.random() < dt * 22) { const p = pj(pick(k.L), 0, .3); Fx.love(p[0] + rand(-90, 90), p[1], 1); }
   if (k.t <= 0) { k.st = 'jalan'; k.L = []; k.t = q.cium * (k.hp < k.max * .5 ? .72 : 1) * rand(.85, 1.15) * r.kendur; }
 }
@@ -53,7 +53,7 @@ function mulaiMonsterB() { const r = R, k = r.k; k.st = 'mbidik'; k.M = { x: cla
 function updMonsterB(dt) {
   const r = R, k = r.k, m = k.M; if (!m) return; if (k.st !== 'mbidik' && k.st !== 'mterbang') { k.M = null; return; }
   if (k.st === 'mbidik') { m.t -= dt; if (m.t > m.T * .46) m.x += clamp(clamp(r.x, -3.3, 3.3) - m.x, -4.5 * dt, 4.5 * dt); if (m.t <= 0) { k.st = 'mterbang'; Snd.play('lempar'); Snd.play('monsterlepas'); r.shake = Math.max(r.shake, 14); } return; }
-  m.f += dt / .5; if (m.f < 1) return; const p = pj(m.x, .3, .6); Fx.wet(p[0], p[1], 26, '#ff9ab5'); Fx.ring(p[0], p[1], 190, '#ff7da0'); r.shake = Math.max(r.shake, 20); Snd.play('chup'); if (Math.abs(m.x - r.x) < MON && lukaB('DIKOKOP MONSTER!')) { r.splat = 1; r.v *= .55; } else if (Math.abs(m.x - r.x) >= MON) { tambahSkor(150, W / 2, 620); Fx.word('LOLOS!', pj(r.x, 0)[0], 560, 64, '#8fe08a', { l: .7 }); }
+  m.f += dt / .5; if (m.f < 1) return; const p = pj(m.x, .3, .6); Fx.wet(p[0], p[1], 26, '#ff9ab5'); Fx.ring(p[0], p[1], 190, '#ff7da0'); r.shake = Math.max(r.shake, 20); Snd.play('chup'); if (Math.abs(m.x - r.x) < MON && lukaB('DIKOKOP MONSTER!')) { r.splat = 1; r.v *= .55; sinemaKena('monster', 'DIKOKOP MONSTER!', '#ff3f7a'); } else if (Math.abs(m.x - r.x) >= MON) { tambahSkor(150, W / 2, 620); Fx.word('LOLOS!', pj(r.x, 0)[0], 560, 64, '#8fe08a', { l: .7 }); }
   k.M = null; k.st = 'jalan'; k.t = Math.max(k.t, 2.4); k.mt = (15 - r.li * 1.5) * rand(.9, 1.2) * r.kendur; k.rig.play('ejek');
 }
 function gbrMonsterB(c) {
@@ -81,7 +81,7 @@ function peranSentuh(x, y) {
   if (x < PAD.kanan[0] + PAD.rA * 1.35 && y > PAD.kiri[1] - PAD.rA * 1.6) return sisi(x); if (B[1] && jarak(x, y, PAD.isi) < PAD.rC * 1.25) return B[1]; if (jarak(x, y, PAD.guling) < PAD.rB * 1.25 || x > PAD.guling[0] && y > PAD.guling[1]) return B[0]; return 'aim';
 }
 function gbrKontrol() {
-  const on = Pt.touch && mainkah() && fase() === 'main' && !paused && !papan && !petunjuk && !wipe, bl = scr === 'balap', sig = !on ? '' : bl ? [scr, In.left, In.right, In.auto, otomatis(), R.y > 0, R.alat.join('+') + (R.alat.length ? Math.floor(R.t * 5) % 2 : '')].join() : 'f' + sigFps(), sj = on && !bl ? sigJoy() : ''; if (sig === konSig && sj === konJoy) return; const joyLama = konJoy, sama = sig === konSig; konSig = sig; konJoy = sj;
+  const on = Pt.touch && mainkah() && fase() === 'main' && !(scr === 'balap' && R.film) && !(scr === 'main' && G.laga) && !paused && !papan && !petunjuk && !wipe, bl = scr === 'balap', sig = !on ? '' : bl ? [scr, In.left, In.right, In.auto, otomatis(), R.y > 0, R.alat.join('+') + (R.alat.length ? Math.floor(R.t * 5) % 2 : '')].join() : 'f' + sigFps(), sj = on && !bl ? sigJoy() : ''; if (sig === konSig && sj === konJoy) return; const joyLama = konJoy, sama = sig === konSig; konSig = sig; konJoy = sj;
   const c = kon.getContext('2d'), q = konK * konD, atur = () => c.setTransform(q, 0, 0, q, kon.width / 2 - W / 2 * q, kon.height / 2 - H / 2 * q), x0 = kon.width * .52 | 0; c.setTransform(1, 0, 0, 1, 0, 0);
   /* di mode kantor analog (kiri) dan tombol (kanan) digambar terpisah, supaya menggerakkan jempol tidak menggambar ulang semuanya */
   if (on && !bl) { if (sj !== joyLama || !sama) { c.clearRect(0, 0, x0, kon.height); atur(); gbrJoyFps(c); c.setTransform(1, 0, 0, 1, 0, 0); } if (sama) return; c.clearRect(x0, 0, kon.width - x0, kon.height); } else c.clearRect(0, 0, kon.width, kon.height); if (!on) return; atur();

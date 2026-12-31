@@ -251,7 +251,11 @@ function drawTorso(c, L, t, tor, sw, back, r) {
     c.lineWidth = 1.7; c.strokeStyle = alpha(INK, .6); c.beginPath(); c.moveTo(cx - 25, Y + 6); c.quadraticCurveTo(cx - 15, Y + 60, cx - 21 + h * .5, len); c.moveTo(cx + 24, Y + 6); c.quadraticCurveTo(cx + 15, Y + 60, cx + 21 + h * .6, len); c.stroke();
     c.lineWidth = 2.6; c.strokeStyle = INK; c.beginPath(); c.moveTo(-ww * .78, -42); c.lineTo(-ww * .5, -14); if (t < .7) { c.moveTo(ww * .86, -42); c.lineTo(ww * .62, -14); } c.stroke();
   }
-  if (bomb) { c.beginPath(); c.moveTo(-90, len - 15); c.quadraticCurveTo(0, len - 5, 90, len - 15); c.lineWidth = 2.6; c.strokeStyle = INK; c.stroke(); c.beginPath(); for (let i = -9; i <= 9; i++) { const xx = i * 6.5; if (!back && Math.abs(xx - cx) < 17) continue; c.moveTo(xx, len - 10); c.lineTo(xx, len + 4); } c.lineWidth = 1.4; c.strokeStyle = alpha(INK, .5); c.stroke(); }
+  if (L.jas && !back) { /* jas: dasi dan kerah lebar */
+    c.beginPath(); c.moveTo(cx - 6, Y + 8); c.lineTo(cx + 7, Y + 8); c.lineTo(cx + 5, Y + 20); c.lineTo(cx + 11, Y + 92); c.lineTo(cx + 1, Y + 106); c.lineTo(cx - 9, Y + 92); c.lineTo(cx - 4, Y + 20); c.closePath(); fs(c, L.jas, 2.6);
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(cx + s * 17, Y - 8); c.lineTo(cx + s * 38, Y + 10); c.lineTo(cx + s * 34, Y + 34); c.lineTo(cx + s * 26, Y + 36); c.lineTo(cx + s * 8, Y + 92); c.quadraticCurveTo(cx + s * 17, Y + 44, cx + s * 17, Y - 8); c.closePath(); fs(c, shade(col, .1), 2.8); }
+    poly(c, [[cx + 34, Y + 46], [cx + 47, Y + 43], [cx + 46, Y + 54], [cx + 35, Y + 56]], '#ffffff', 2);
+  }  if (bomb) { c.beginPath(); c.moveTo(-90, len - 15); c.quadraticCurveTo(0, len - 5, 90, len - 15); c.lineWidth = 2.6; c.strokeStyle = INK; c.stroke(); c.beginPath(); for (let i = -9; i <= 9; i++) { const xx = i * 6.5; if (!back && Math.abs(xx - cx) < 17) continue; c.moveTo(xx, len - 10); c.lineTo(xx, len + 4); } c.lineWidth = 1.4; c.strokeStyle = alpha(INK, .5); c.stroke(); }
   if (ty === 'batik') { const g = rng(7); c.lineWidth = 2; for (let i = 0; i < 22; i++) { const x = -60 + (i % 5) * 28 + (Math.floor(i / 5) % 2) * 14, y = Y + 10 + Math.floor(i / 5) * 32; ell(c, x, y, 8, 5, alpha(L.motif, .85), 0, .7); ell(c, x + 7, y + 5, 4, 8, alpha(L.motif2 || L.motif, .8), 0, .7); ell(c, x, y, 2.4, 2.4, shade(col, -.3)); } }
   if (ty === 'stripe') { c.beginPath(); for (let i = 0; i < 7; i++) { c.moveTo(-90, Y + 16 + i * 21); c.quadraticCurveTo(0, Y + 25 + i * 21, 90, Y + 16 + i * 21); } c.lineWidth = 8; c.strokeStyle = L.motif; c.stroke(); }
   if (ty === 'flannel') { c.beginPath(); for (let i = 0; i < 8; i++) { c.moveTo(-90, Y + 10 + i * 20); c.lineTo(90, Y + 14 + i * 20); c.moveTo(-70 + i * 20, Y - 20); c.lineTo(-66 + i * 19, 40); } c.lineWidth = 6; c.strokeStyle = alpha(L.motif, .5); c.stroke(); }
@@ -345,7 +349,7 @@ function sunglasses(c, t, X, K, p, L, r) {
   lens(a, ka, -1); lens(b, kb, 1); line(c, a + hw * ka, y - 6, b - hw * kb, y - 6, 5);
 }
 function mouth(c, p, L, t, X, K, r) {
-  const x = X(0) - t * 3, y = 28, pk = clamp(p.pucker, 0, 1.6), lip = L.lip || '#c4695a';
+  const x = X(0) - t * 3, y = 28, pk = clamp(p.pucker, 0, 1.6), lip = L.lip || '#c4695a', kl = r.keseleo || 0; if (kl > .02) { /* bibir keseleo: miring dan bergeser */ c.save(); c.translate(x + kl * 7, y + kl * 2); c.rotate(kl * (.72 + S(r.t * 21) * .07)); c.scale(1 + kl * .22, 1 + kl * .1); c.translate(-x, -y); }
   if (pk > .18) {
     const e = pk * lerp(2, 21, smooth(t * 1.15)), w = lerp(12 - pk * 1.5, 7, t) + pk * 2.2, q = 1 + S(r.t * 14) * .05 * pk, h = (6.5 + pk * 5.2) * q, bx = x + t * 4;
     // moncong kulit yang maju
@@ -366,7 +370,7 @@ function mouth(c, p, L, t, X, K, r) {
     const s = p.smile, w = 12 * lerp(1, .75, t), mx = x + t * 3; c.beginPath(); c.moveTo(mx - w, y - s * 2); c.quadraticCurveTo(mx, y + s * 7 - (p.brow < -.3 ? 2 : 0), mx + w, y - s * 3.4); c.lineWidth = 3; c.strokeStyle = L.lash ? shade(lip, -.25) : INK; c.stroke();
     if (L.lash) { c.lineWidth = 4.5; c.strokeStyle = lip; c.beginPath(); c.moveTo(mx - w * .6, y + 2 + s * 2); c.quadraticCurveTo(mx, y + 5 + s * 6, mx + w * .6, y + 1.5 + s * 2); c.stroke(); } else { c.beginPath(); c.moveTo(mx - 5, y + 9 + s * 3); c.lineTo(mx + 5, y + 9 + s * 3); c.lineWidth = 1.8; c.strokeStyle = shade(L.skin, -.38); c.stroke(); }
     if (s > .4) { c.beginPath(); c.moveTo(mx + w + 1, y - s * 6); c.quadraticCurveTo(mx + w + 5, y - 2, mx + w + 1, y + 2); c.lineWidth = 1.8; c.strokeStyle = INK; c.stroke(); }
-  }
+  } if (kl > .02) c.restore();
 }
 /* ---------- rambut & tutup kepala ---------- */
 function hairBehind(c, L, t, sw) {
